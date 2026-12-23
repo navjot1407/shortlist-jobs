@@ -7,6 +7,14 @@ founders, draft personalized emails with Claude, and keep the whole pipeline
 — stage, your own read on the company, follow-ups, and every AI call that
 touched it — in one place instead of a spreadsheet you regenerate every week.
 
+![The Shortlist tracker: companies with their funding, location, stage and follow-up date](docs/tracker.png)
+
+| Cold emails, drafted by Claude | Replies to recruiters, with blanks for what it doesn't know |
+|---|---|
+| ![A company's record open beside the tracker, showing a drafted email](docs/draft.png) | ![A recruiter's email with a drafted reply and the details left to fill in](docs/inbox-reply.png) |
+
+*Every company and person shown here is invented.*
+
 ## What it does
 
 - **Fetch** — search for companies matching saved criteria (funding, location) via Claude + web search
