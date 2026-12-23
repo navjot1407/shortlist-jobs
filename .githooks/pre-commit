@@ -1,0 +1,41 @@
+#!/bin/sh
+# Blocks a commit that contains secrets or personal data. Turn it on with:
+#   git config core.hooksPath .githooks
+# Checks every tracked file, not just the change, and never prints a secret.
+
+files=$(git ls-files --cached | grep -iE \
+  '(^|/)\.env($|\.)|^data/.|(^|/)(client_secret|credentials|secrets?|token)[^/]*\.json$|\.(db|db-wal|db-shm|sqlite3?|pem|key|p12|pfx|pdf|docx?)$' \
+  | grep -vxE '\.env\.example|data/\.gitkeep')
+
+# Anthropic, Google, GitHub, Firecrawl, AWS, Slack, JWTs, private keys, then
+# any *_API_KEY / client_secret / refresh_token given a long value.
+secrets=$(git grep --cached -lIE \
+  -e 'sk-ant-[A-Za-z0-9_-]{16}' \
+  -e 'GOCSPX-[A-Za-z0-9_-]{10}' \
+  -e '[0-9]{6,}-[a-z0-9]{20,}\.apps\.googleusercontent\.com' \
+  -e 'ya29\.[A-Za-z0-9_-]{20}' \
+  -e '1//0[A-Za-z0-9_-]{30}' \
+  -e 'AIza[A-Za-z0-9_-]{30}' \
+  -e 'gh[pousr]_[A-Za-z0-9]{30}' \
+  -e 'github_pat_[A-Za-z0-9_]{30}' \
+  -e 'fc-[0-9a-f]{32}' \
+  -e 'AKIA[0-9A-Z]{16}' \
+  -e 'xox[abprs]-[A-Za-z0-9-]{20}' \
+  -e 'eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15}' \
+  -e '-----BEGIN [A-Z ]*PRIVATE KEY' \
+  -e '(API_KEY|api_key|client_secret|refresh_token|access_token)["'"'"' ]*[:=]["'"'"' ]*[A-Za-z0-9_/-]{20}')
+status=$?
+# git grep: 0 found, 1 none, anything else is an error. Fail closed.
+if [ "$status" -gt 1 ]; then
+  echo "Commit blocked: the secret check could not run." >&2
+  exit 1
+fi
+
+[ -z "$files$secrets" ] && exit 0
+{
+  echo "Commit blocked: this looks like a secret or personal data."
+  [ -n "$files" ] && echo "Files that should not be committed:" && echo "$files" | sed 's/^/  /'
+  [ -n "$secrets" ] && echo "Files containing what looks like a key:" && echo "$secrets" | sed 's/^/  /'
+  echo "Unstage it with: git restore --staged <file>"
+} >&2
+exit 1

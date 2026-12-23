@@ -1,0 +1,14 @@
+services:
+  shortlist:
+    build: .
+    # Published only to localhost — this app ships with no login screen
+    # (see README), so don't change the left-hand side to 0.0.0.0 without
+    # adding auth in front of it first.
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

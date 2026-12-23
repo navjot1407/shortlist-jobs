@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+# Everything in data/ is personal: tracker, resume, fallback secrets
+data/*
+!data/.gitkeep
+.DS_Store
+*.egg-info/
+# Credentials and documents that must never be committed
+client_secret*.json
+credentials*.json
+secrets*.json
+token*.json
+*.db
+*.db-*
+*.sqlite*
+*.pem
+*.key
+*.pdf
+*.doc
+*.docx

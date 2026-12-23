@@ -1,0 +1,4391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortlist — outreach pipeline</title>
+<style>
+  @font-face {
+    font-family: "system-serif";
+    src: local("Iowan Old Style"), local("Palatino Linotype"), local("Palatino");
+  }
+
+  :root {
+    --paper: #EEF2ED;
+    --surface: #FFFFFF;
+    --surface-sunken: #E6EBE4;
+    --ink: #17211A;
+    --ink-soft: #47564C;
+    --ink-faint: #8A9690;
+    --line: #DBE3D7;
+    --line-strong: #C3CFBE;
+    --accent: #C97F1E;
+    --accent-ink: #FFFFFF;
+    --accent-wash: #F6E6CC;
+
+    --st-added: #8A9690;
+    --st-researching: #6E7EA3;
+    --st-contacted: #3B7EA1;
+    --st-replied: #2E8B7A;
+    --st-interview: #6E5CC4;
+    --st-offer: #3E9142;
+    --st-rejected: #B5524A;
+
+    --shadow: 0 12px 32px -16px rgba(23, 33, 26, 0.28);
+    --font-display: "system-serif", "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #12160F;
+      --surface: #191F17;
+      --surface-sunken: #10140D;
+      --ink: #EAEFE6;
+      --ink-soft: #B4C0AC;
+      --ink-faint: #798378;
+      --line: #2B3327;
+      --line-strong: #3A4535;
+      --accent: #E4A03F;
+      --accent-ink: #191204;
+      --accent-wash: #382B10;
+      --st-added: #9AA69C;
+      --st-researching: #8FA0C8;
+      --st-contacted: #63A6CB;
+      --st-replied: #52B39F;
+      --st-interview: #9A8AE0;
+      --st-offer: #63B968;
+      --st-rejected: #D07A70;
+      --shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #12160F; --surface: #191F17; --surface-sunken: #10140D;
+    --ink: #EAEFE6; --ink-soft: #B4C0AC; --ink-faint: #798378;
+    --line: #2B3327; --line-strong: #3A4535;
+    --accent: #E4A03F; --accent-ink: #191204; --accent-wash: #382B10;
+    --st-added: #9AA69C; --st-researching: #8FA0C8; --st-contacted: #63A6CB; --st-replied: #52B39F;
+    --st-interview: #9A8AE0; --st-offer: #63B968; --st-rejected: #D07A70;
+    --shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.6);
+  }
+  :root[data-theme="light"] {
+    --paper: #EEF2ED; --surface: #FFFFFF; --surface-sunken: #E6EBE4;
+    --ink: #17211A; --ink-soft: #47564C; --ink-faint: #8A9690;
+    --line: #DBE3D7; --line-strong: #C3CFBE;
+    --accent: #C97F1E; --accent-ink: #FFFFFF; --accent-wash: #F6E6CC;
+    --st-added: #8A9690; --st-researching: #6E7EA3; --st-contacted: #3B7EA1; --st-replied: #2E8B7A;
+    --st-interview: #6E5CC4; --st-offer: #3E9142; --st-rejected: #B5524A;
+    --shadow: 0 12px 32px -16px rgba(23, 33, 26, 0.28);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-wash); }
+
+  .app {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ── Topbar ───────────────────────────────────────────── */
+  .topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .wordmark {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .wordmark h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 26px;
+    margin: 0;
+    letter-spacing: 0.2px;
+  }
+  .wordmark .rule {
+    width: 22px;
+    height: 2px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .wordmark .tagline {
+    color: var(--ink-faint);
+    font-size: 12.5px;
+  }
+  .topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .topbar-meta strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .icon-btn {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    border-radius: 8px;
+    width: 30px; height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-left: 4px;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--ink); }
+  .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ── Toolbar: an actions row, and a separate view bar below it for
+     filters/columns/search - kept apart so one never eats into the
+     other's row when either group grows. */
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .view-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .view-bar-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    flex: none;
+  }
+  .view-bar-chips {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    padding: 6px 12px;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: border-color .12s ease, color .12s ease, background .12s ease;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--ink); }
+  .chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .view-bar .search {
+    flex: none;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 6px 10px;
+    min-width: 200px;
+  }
+  .view-bar .search input {
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    width: 100%;
+  }
+  .view-bar .search input::placeholder { color: var(--ink-faint); }
+  .view-bar .search svg { flex: none; opacity: .55; }
+  .topbar-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--line-strong);
+    margin: 0 4px;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    border: none;
+    background: none;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    padding: 8px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .menu-item:hover { background: var(--surface-sunken); }
+  .menu-item svg { flex: none; color: var(--ink-faint); }
+  .fetch-btn { padding: 7px 14px; }
+  .fetch-criteria {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .fetch-criteria strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .fetch-criteria a { color: var(--accent); text-decoration: none; flex: none; }
+  .fetch-criteria a:hover { text-decoration: underline; }
+  .filter-summary {
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    padding-left: 10px;
+    margin-left: 2px;
+    border-left: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  .col-control { position: relative; }
+  .col-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 240px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 12px;
+    z-index: 15;
+  }
+  .col-popover[hidden] { display: none; }
+  .col-popover-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+  .col-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .col-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 4px;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+  .col-item.locked { opacity: 0.6; }
+  .col-group-header {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    font-weight: 700;
+    padding: 8px 4px 2px;
+  }
+  .col-item-nested { padding-left: 14px; border-left: 1px solid var(--line); margin-left: 4px; }
+  .funnel-item { padding: 6px 4px; }
+  .funnel-row { align-items: flex-start; }
+  .funnel-row-body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .funnel-row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .funnel-row-name { color: var(--ink); }
+  .funnel-row-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+  .funnel-bar-wrap { display: block; height: 6px; background: var(--surface-sunken); border-radius: 3px; overflow: hidden; }
+  .funnel-bar { display: block; height: 100%; border-radius: 3px; min-width: 2px; }
+  .col-checkbox-label { flex: 1; }
+  .col-checkbox-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+  .funnel-rows { display: flex; flex-direction: column; gap: 8px; }
+  .funnel-row-pct { color: var(--ink-faint); font-weight: 400; margin-right: 2px; }
+  .funnel-footnote { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; color: var(--ink-faint); }
+  .col-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1;
+    cursor: pointer;
+  }
+  .col-item.locked .col-checkbox { cursor: default; }
+  .col-order-btns { display: flex; flex-direction: column; gap: 1px; flex: none; }
+  .order-btn {
+    width: 16px; height: 13px;
+    border: none;
+    background: none;
+    color: var(--ink-faint);
+    font-size: 8px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+  }
+  .order-btn:hover:not(:disabled) { background: var(--surface-sunken); color: var(--ink); }
+  .order-btn:disabled { opacity: 0.25; cursor: default; }
+  .reset-cols-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding-top: 9px;
+    border: none;
+    border-top: 1px solid var(--line);
+    background: none;
+    color: var(--accent);
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .reset-cols-btn:hover { text-decoration: underline; }
+  .col-popover.wide { width: 300px; }
+
+  .notif-badge {
+    position: absolute;
+    top: -4px; right: -4px;
+    min-width: 15px; height: 15px;
+    padding: 0 3px;
+    border-radius: 100px;
+    background: var(--st-rejected);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 15px;
+    text-align: center;
+    font-family: var(--font-mono);
+  }
+  .icon-btn { position: relative; }
+  .notif-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow-y: auto; }
+  .notif-item {
+    display: flex;
+    gap: 8px;
+    padding: 8px 6px;
+    border-radius: 7px;
+    align-items: flex-start;
+  }
+  .notif-item.unread { background: var(--accent-wash); }
+  .notif-icon {
+    width: 22px; height: 22px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface-sunken); border: 1px solid var(--line);
+    font-size: 11px;
+  }
+  .notif-icon.level-success { background: color-mix(in srgb, var(--st-offer) 18%, transparent); border-color: var(--st-offer); color: var(--st-offer); }
+  .notif-icon.level-warning { background: color-mix(in srgb, var(--st-rejected) 18%, transparent); border-color: var(--st-rejected); color: var(--st-rejected); }
+  .notif-body { flex: 1; min-width: 0; }
+  .notif-text { font-size: 12px; color: var(--ink); line-height: 1.4; }
+  .notif-time { display: block; font-size: 10.5px; color: var(--ink-faint); margin-top: 2px; }
+  .notif-empty { font-size: 12px; color: var(--ink-faint); padding: 10px 4px; }
+
+  .search-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 6px;
+    border-radius: 6px;
+  }
+  .search-item-main { flex: 1; cursor: pointer; min-width: 0; }
+  .search-item-main:hover .search-item-name { color: var(--accent); }
+  .search-item-name { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+  .search-item-criteria {
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .active-badge {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--accent);
+    background: var(--accent-wash);
+    border: 1px solid var(--accent);
+    padding: 1px 6px;
+    border-radius: 100px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .decision-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 100px;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  .decision-overview {
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--ink-faint);
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .log-link {
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 4px;
+  }
+  .log-link:hover { text-decoration: underline; }
+  .log-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .log-meta .tag { font-family: var(--font-mono); }
+  .log-status {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .log-status.success { color: var(--st-offer); background: color-mix(in srgb, var(--st-offer) 14%, transparent); border: 1px solid var(--st-offer); }
+  .log-status.error { color: var(--st-rejected); background: color-mix(in srgb, var(--st-rejected) 14%, transparent); border: 1px solid var(--st-rejected); }
+  .runs-type-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    padding: 2px 7px;
+    border-radius: 100px;
+  }
+  .runs-view-btn {
+    border: none; background: none; color: var(--accent);
+    font-family: var(--font-body); font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 0;
+  }
+  .runs-view-btn:hover { text-decoration: underline; }
+  .log-content {
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    white-space: pre-wrap;
+    max-height: 340px;
+    overflow-y: auto;
+    margin: 0 0 12px;
+  }
+
+  /* ── Import ───────────────────────────────────────────── */
+  .modal.wide { max-width: 640px; }
+  .import-textarea {
+    width: 100%;
+    min-height: 110px;
+    resize: vertical;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 10px;
+  }
+  .import-textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .import-file-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .import-file-label { cursor: pointer; }
+  .import-mapping { display: flex; flex-direction: column; gap: 8px; }
+  .import-mapping-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .import-mapping-row .col-from {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 9px;
+    min-width: 120px;
+  }
+  .import-mapping-row .col-arrow { color: var(--ink-faint); flex: none; }
+  .import-mapping-row select {
+    flex: 1;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .import-preview-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+  table.import-preview-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.import-preview-table th {
+    text-align: left;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    font-weight: 600;
+    padding: 8px 10px;
+    background: var(--surface-sunken);
+    border-bottom: 1px solid var(--line);
+  }
+  table.import-preview-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+  }
+  table.import-preview-table tr:last-child td { border-bottom: none; }
+  table.import-preview-table tr.dupe td { color: var(--ink-faint); }
+  .dupe-badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--st-rejected);
+    background: color-mix(in srgb, var(--st-rejected) 14%, transparent);
+    border: 1px solid var(--st-rejected);
+    padding: 1px 6px;
+    border-radius: 100px;
+  }
+
+  /* ── Layout: full-width table ─────────────────────────── */
+  .layout {
+    display: block;
+  }
+
+  /* ── Detail panel: slides in on row click ─────────────── */
+  .drawer-overlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 460px;
+    max-width: 92vw;
+    z-index: 18;
+    transform: translateX(100%);
+    transition: transform .22s ease, width .18s ease;
+    box-shadow: -16px 0 36px -18px rgba(23, 33, 26, 0.32);
+    display: flex;
+  }
+  .drawer-overlay.open { transform: translateX(0); }
+  .drawer-overlay.expanded { width: 100vw; max-width: 100vw; }
+  .drawer-overlay .panel.drawer {
+    border-radius: 0;
+    border-top: none;
+    border-bottom: none;
+    border-right: none;
+    width: 100%;
+    height: 100%;
+    box-shadow: none;
+    overflow-y: auto;
+  }
+  @media (max-width: 880px) {
+    .drawer-overlay { width: 100vw; max-width: 100vw; }
+    .drawer-overlay.expanded { width: 100vw; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drawer-overlay { transition: none; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  /* ── Board table ──────────────────────────────────────── */
+  .board-scroll { overflow-x: auto; }
+  table.board { width: 100%; border-collapse: collapse; min-width: 620px; }
+  table.board thead th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    font-weight: 600;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-sunken);
+    position: sticky;
+    top: 0;
+    white-space: nowrap;
+  }
+  table.board thead th[data-sort-key] { cursor: pointer; user-select: none; }
+  table.board thead th[data-sort-key]:hover { color: var(--ink-soft); }
+  table.board thead th.sorted { color: var(--ink-soft); }
+  table.board thead th .sort-indicator { color: var(--accent); }
+  th.bulk-checkbox, td.bulk-checkbox { width: 20px; padding-left: 16px !important; padding-right: 0 !important; }
+  table.board td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  table.board tbody tr { cursor: pointer; transition: background .1s ease; }
+  table.board tbody tr:hover { background: var(--surface-sunken); }
+  table.board tbody tr.selected {
+    background: var(--accent-wash);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  table.board tbody tr:last-child td { border-bottom: none; }
+  table.board tbody tr.archived { opacity: .45; }
+  table.board tbody tr.archived .co-name::after {
+    content: " (archived)";
+    font-weight: 400;
+    color: var(--ink-faint);
+    font-size: 11px;
+  }
+
+  .co-name { font-weight: 600; }
+  .co-sub { color: var(--ink-faint); font-size: 12px; margin-top: 1px; }
+  .funding {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+  }
+  .fund-stage { color: var(--ink); }
+  .fund-sub { color: var(--ink-faint); font-size: 11px; margin-top: 1px; }
+  .loc { color: var(--ink-soft); font-size: 13px; }
+  .touch {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 100px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .pill.st-added { background: color-mix(in srgb, var(--st-added) 16%, transparent); color: var(--st-added); }
+  .pill.st-added .dot { background: var(--st-added); }
+  .pill.st-researching { background: color-mix(in srgb, var(--st-researching) 16%, transparent); color: var(--st-researching); }
+  .pill.st-researching .dot { background: var(--st-researching); }
+  .pill.st-contacted { background: color-mix(in srgb, var(--st-contacted) 16%, transparent); color: var(--st-contacted); }
+  .pill.st-contacted .dot { background: var(--st-contacted); }
+  .pill.st-replied { background: color-mix(in srgb, var(--st-replied) 16%, transparent); color: var(--st-replied); }
+  .pill.st-replied .dot { background: var(--st-replied); }
+  .pill.st-interview { background: color-mix(in srgb, var(--st-interview) 16%, transparent); color: var(--st-interview); }
+  .pill.st-interview .dot { background: var(--st-interview); }
+  .pill.st-offer { background: color-mix(in srgb, var(--st-offer) 16%, transparent); color: var(--st-offer); }
+  .pill.st-offer .dot { background: var(--st-offer); }
+  .pill.st-rejected { background: color-mix(in srgb, var(--st-rejected) 16%, transparent); color: var(--st-rejected); }
+  .pill.st-rejected .dot { background: var(--st-rejected); }
+
+  /* ── Drawer ───────────────────────────────────────────── */
+  .drawer { display: flex; flex-direction: column; }
+  .drawer-head {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer-head .name {
+    font-family: var(--font-display);
+    font-size: 20px;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .drawer-sub { color: var(--ink-faint); font-size: 12.5px; margin: -2px 0 8px; }
+  .drawer-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .drawer-head-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+  .btn.ghost { background: transparent; border-color: var(--line-strong); color: var(--ink-soft); }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--ink); }
+  .enrich-btn { flex: none; font-size: 11px; padding: 5px 10px; }
+  .enriched-on { margin: 8px 0 0; font-size: 11px; color: var(--ink-faint); }
+  .posting-banner {
+    margin: 10px 0 0; padding: 8px 10px; border-radius: 8px;
+    background: var(--accent-wash); border: 1px solid var(--accent);
+    font-size: 12.5px; line-height: 1.45; color: var(--ink);
+  }
+  .posting-banner strong { font-weight: 600; }
+  .posting-banner a { color: var(--accent); text-decoration: none; word-break: break-all; }
+  .posting-banner a:hover { text-decoration: underline; }
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tag {
+    font-size: 11px;
+    color: var(--ink-soft);
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+  }
+
+  .drawer-section {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer-section:last-child { border-bottom: none; }
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-faint);
+    font-weight: 600;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .empty-state {
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    background: var(--surface-sunken);
+    border: 1px dashed var(--line-strong);
+    border-radius: 9px;
+    padding: 14px;
+    margin: 0;
+  }
+
+  .add-contact-btn {
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: 0;
+    padding: 0;
+  }
+  .add-contact-btn:hover { text-decoration: underline; }
+  .contact-list { display: flex; flex-direction: column; gap: 8px; }
+  .contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    cursor: pointer;
+    background: var(--surface);
+    transition: border-color .12s ease, background .12s ease;
+  }
+  .contact-item:hover { border-color: var(--line-strong); }
+  .contact-item.active {
+    background: var(--accent-wash);
+    border-color: var(--accent);
+  }
+  .contact-body { flex: 1; min-width: 0; }
+  .drafting-tag {
+    display: none;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    padding: 1px 6px;
+    border-radius: 100px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .contact-item.active .drafting-tag { display: inline-block; }
+  .contact-hint { font-size: 11px; color: var(--ink-faint); margin: 8px 0 0; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: var(--ink-soft);
+    flex: none;
+  }
+  .contact-name { font-weight: 600; font-size: 13.5px; }
+  .contact-title { color: var(--ink-faint); font-size: 12px; }
+  .contact-email {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pattern-note {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 4px;
+  }
+  .confidence-toggle {
+    border: none;
+    background: none;
+    padding: 0;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--accent);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .confidence-toggle .chevron { transition: transform .12s ease; }
+  .confidence-toggle.expanded .chevron { transform: rotate(180deg); }
+  .confidence-list {
+    margin-top: 6px;
+    padding: 8px 10px;
+    background: var(--accent-wash);
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+  }
+  .confidence-row { display: flex; justify-content: space-between; gap: 10px; line-height: 1.7; }
+  .confidence-row span:last-child { font-weight: 600; color: var(--ink); flex: none; }
+  .email-edit-btn {
+    border: none;
+    background: none;
+    padding: 2px;
+    display: inline-flex;
+    color: var(--ink-faint);
+    cursor: pointer;
+    border-radius: 4px;
+    flex: none;
+  }
+  .email-edit-btn:hover { color: var(--accent); }
+  .email-verify-btn {
+    border: none;
+    background: none;
+    padding: 2px;
+    display: inline-flex;
+    color: var(--ink-faint);
+    cursor: pointer;
+    border-radius: 4px;
+    flex: none;
+  }
+  .email-verify-btn:hover:not(:disabled) { color: var(--accent); }
+  .email-verify-btn:disabled { cursor: default; }
+  .email-verify-btn.verify-valid { color: var(--st-offer); }
+  .email-verify-btn.verify-invalid { color: var(--st-rejected); }
+  .email-verify-btn.verify-inconclusive { color: var(--accent); }
+  .email-verify-btn.spinning svg { animation: ai-generate-spin 0.9s linear infinite; }
+  .icon-link {
+    color: var(--ink-faint);
+    text-decoration: none;
+    margin-left: auto;
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 4px 6px;
+  }
+  .icon-link:hover { color: var(--ink); border-color: var(--accent); }
+  .icon-link.disabled { opacity: 0.4; cursor: not-allowed; }
+  .icon-link.disabled:hover { color: var(--ink-faint); border-color: var(--line-strong); }
+
+  /* stepper */
+  .stepper { display: flex; align-items: center; }
+  .step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    padding-top: 14px;
+  }
+  .step .node {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--line-strong);
+    margin: 0 auto 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .step .bar {
+    position: absolute; top: 3px; left: -50%; width: 100%; height: 2px;
+    background: var(--line-strong); z-index: 0;
+  }
+  .step:first-child .bar { display: none; }
+  .step .label { font-size: 9.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .04em; }
+  .step.done .node, .step.done .bar { background: var(--st-replied); }
+  .step.current .node { background: var(--accent); width: 10px; height: 10px; box-shadow: 0 0 0 4px var(--accent-wash); }
+  .step.current .label { color: var(--ink); font-weight: 600; }
+
+  .stage-select {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    padding: 4px 8px;
+    border-radius: 100px;
+    cursor: pointer;
+  }
+  .stage-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .decision-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .decision-row-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    font-weight: 600;
+  }
+
+  /* AI draft cards */
+  .draft-card {
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .draft-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .draft-badge svg { width: 11px; height: 11px; }
+  .version-flip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .flip-btn {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    border-radius: 4px;
+    width: 16px; height: 16px;
+    line-height: 1;
+    cursor: pointer;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .flip-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--ink); }
+  .flip-btn:disabled { opacity: .3; cursor: default; }
+  .refine-row {
+    display: flex;
+    gap: 6px;
+    padding: 0 14px 14px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+    margin-top: 2px;
+  }
+  .refine-input {
+    flex: 1;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    padding: 7px 10px;
+  }
+  .refine-input::placeholder { color: var(--ink-faint); }
+  .refine-input:focus-visible, .flip-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .refine-btn { flex: none; font-size: 11.5px; padding: 7px 11px; }
+  .draft-to {
+    padding: 12px 14px 0;
+    font-size: 11px;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .draft-to-text { flex: 1; min-width: 0; }
+  .draft-subject-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 14px 0;
+  }
+  .draft-subject {
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .draft-body {
+    padding: 8px 14px 14px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+  .draft-body .fill { color: var(--ink); background: var(--accent-wash); padding: 0 3px; border-radius: 3px; }
+  .draft-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .draft-body-wrap { position: relative; }
+  .copy-btn {
+    border: none;
+    background: none;
+    padding: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-faint);
+    cursor: pointer;
+    border-radius: 4px;
+    flex: none;
+  }
+  .copy-btn:hover { color: var(--accent); background: var(--accent-wash); }
+  .draft-body-wrap .copy-btn.body-copy {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+  .draft-body-wrap .copy-btn.body-copy:hover { border-color: var(--accent); }
+  .ai-generate-btn {
+    border: none;
+    background: none;
+    padding: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-faint);
+    cursor: pointer;
+    border-radius: 4px;
+    flex: none;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .ai-generate-btn svg { width: 13px; height: 13px; }
+  .ai-generate-btn:hover:not(:disabled) { color: var(--accent); background: var(--accent-wash); }
+  .ai-generate-btn:disabled { cursor: default; }
+  @keyframes ai-generate-spin { to { transform: rotate(360deg); } }
+  .ai-generate-btn.spinning { color: var(--accent); }
+  .ai-generate-btn.spinning svg { animation: ai-generate-spin 0.9s linear infinite; }
+  .empty-note { color: var(--ink-faint); font-style: italic; }
+  .draft-actions {
+    display: flex;
+    gap: 8px;
+    padding: 0 14px 14px;
+  }
+  .btn {
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 7px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: filter .1s ease, transform .05s ease;
+  }
+  .btn[hidden], .draft-card[hidden] { display: none; }
+  .btn:hover { filter: brightness(0.97); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn:disabled:hover { filter: none; }
+
+  .manual-note {
+    font-size: 11px;
+    color: var(--ink-faint);
+    padding: 0 14px 14px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .notes-field {
+    width: 100%;
+    resize: none;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    padding: 10px;
+    min-height: 56px;
+  }
+  .notes-field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .notes-sublabel { font-size: 10.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 5px; }
+  .notes-overview-field {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    padding: 8px 10px;
+  }
+  .notes-overview-field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .followup {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .followup .flag { color: var(--st-rejected); font-weight: 600; }
+
+  /* activity */
+  .activity-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .activity-list li {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .activity-actor {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    padding: 1px 7px;
+    border-radius: 100px;
+    flex: none;
+  }
+  .activity-actor.you { background: var(--surface-sunken); color: var(--ink-soft); border: 1px solid var(--line); }
+  .activity-actor.claude { background: var(--accent-wash); color: var(--accent); border: 1px solid var(--accent); }
+  .activity-text { color: var(--ink-soft); flex: 1 1 auto; min-width: 120px; }
+  .activity-text strong { color: var(--ink); font-weight: 600; }
+  .activity-time { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); flex: none; white-space: nowrap; }
+
+  .drawer-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--line);
+    flex-wrap: wrap;
+    flex: none;
+  }
+  .archive-hint { font-size: 11px; color: var(--ink-faint); }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 100px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+    z-index: 30;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* ── Settings modal ───────────────────────────────────── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--ink) 42%, transparent);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 8vh 20px;
+    z-index: 20;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  #logModal { z-index: 25; }
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 82vh;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+    flex: none;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 17px;
+    margin: 0;
+  }
+  .modal-body {
+    padding: 4px 18px 6px;
+    overflow-y: auto;
+  }
+  .settings-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .settings-section:last-child { border-bottom: none; }
+  .settings-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-faint);
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .settings-hint {
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin: 8px 0 0;
+    line-height: 1.5;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 100px;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--st-offer); flex: none; }
+  .status-pill.neutral .status-dot { background: var(--ink-faint); }
+  .status-pill.neutral { color: var(--ink-faint); font-weight: 500; }
+  .btn.small { font-size: 11px; padding: 5px 10px; }
+  .setup-guide { margin-top: 10px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+  .setup-guide summary { cursor: pointer; font-weight: 600; }
+  .setup-guide ol { margin: 10px 0 0; padding-left: 20px; }
+  .setup-guide li { margin-bottom: 7px; }
+  .kit-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 0;
+  }
+  .kit-field label {
+    flex: none;
+    width: 92px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .kit-field input, .kit-field select {
+    flex: 1;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 7px 9px;
+    min-width: 0;
+  }
+  .kit-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .kit-field.stacked { flex-direction: column; align-items: stretch; gap: 6px; }
+  .kit-field.stacked label { width: auto; }
+  .kit-field textarea {
+    flex: 1;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 7px 9px;
+    min-width: 0;
+    min-height: 64px;
+    resize: vertical;
+  }
+  .kit-field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--line);
+    flex: none;
+  }
+  /* Outreach and Inbox are separate views of the same tracker. */
+  body[data-view="inbox"] [data-only="outreach"],
+  body[data-view="outreach"] [data-only="inbox"],
+  .drawer.from-inbox [data-drawer="outreach"] { display: none !important; }
+  .view-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .view-tab {
+    appearance: none; border: none; background: none; cursor: pointer; padding: 6px 0 9px;
+    font-family: var(--font-body); font-size: 14px; color: var(--ink-soft); border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .view-tab[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+  .view-tab:hover { color: var(--ink); }
+  .board-empty { padding: 28px 20px; margin: 0; color: var(--ink-soft); font-size: 13px; }
+  .reply-text {
+    display: block; width: 100%; box-sizing: border-box; min-height: 260px; resize: vertical; padding: 10px 14px;
+    border: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface);
+    color: var(--ink); font-family: var(--font-body); font-size: 12.5px; line-height: 1.6;
+  }
+  .reply-note { margin: 0; padding: 8px 14px 0; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+  .reply-note.warn { color: var(--ink); background: var(--accent-wash); padding-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="topbar">
+    <div class="wordmark">
+      <h1>Shortlist</h1>
+      <span class="rule"></span>
+      <span class="tagline">your shortlist, tracked end to end</span>
+    </div>
+    <div class="topbar-meta">
+      <span><strong id="countCompanies">34</strong> companies</span>
+      <span><strong id="countAwaiting">0</strong> awaiting reply</span>
+      <span><strong id="countFollowup">0</strong> due for follow-up</span>
+      <div class="col-control">
+        <button class="icon-btn" id="pipelineFunnelBtn" type="button" aria-haspopup="true" aria-controls="pipelineFunnelPopover" aria-label="Pipeline funnel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h18l-7 9v6l-4 2v-8z"/></svg>
+        </button>
+        <div class="col-popover" id="pipelineFunnelPopover" hidden style="left:auto;right:0;width:260px;">
+          <p class="col-popover-title">Pipeline funnel</p>
+          <div id="pipelineFunnelBody"></div>
+        </div>
+      </div>
+      <span class="topbar-divider"></span>
+      <button class="icon-btn" id="checkRepliesBtn" type="button" aria-label="Check replies">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+      <button class="icon-btn" id="logsBtn" type="button" aria-label="LLM call logs">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h4"/></svg>
+      </button>
+      <div class="col-control">
+        <button class="icon-btn" id="notifBtn" type="button" aria-haspopup="true" aria-controls="notifPopover" aria-label="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-badge" id="notifBadge" hidden>0</span>
+        </button>
+        <div class="col-popover wide" id="notifPopover" hidden style="left:auto;right:0;">
+          <p class="col-popover-title">Notifications</p>
+          <ul class="notif-list" id="notifList"></ul>
+        </div>
+      </div>
+      <button class="icon-btn" id="settingsBtn" aria-haspopup="dialog" aria-controls="settingsModal" aria-label="Settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="view-tabs" role="tablist" aria-label="Where companies came from">
+    <button class="view-tab" id="tabOutreach" type="button" role="tab" data-view="outreach">Outreach <span id="tabOutreachCount"></span></button>
+    <button class="view-tab" id="tabInbox" type="button" role="tab" data-view="inbox">From your inbox <span id="tabInboxCount"></span></button>
+  </div>
+
+  <div class="filters">
+    <button class="btn primary fetch-btn" id="fetchBtn" type="button" data-only="outreach">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      <span class="btn-label">Fetch companies</span>
+    </button>
+    <button class="btn ghost" id="jobPostingsBtn" type="button" data-only="outreach" title="Finds companies with an actual open job posting right now, via Firecrawl">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+      <span class="btn-label">Find job postings</span>
+    </button>
+    <button class="btn primary" id="inboxBtn" type="button" data-only="inbox" title="Adds job opportunities people have emailed you" hidden>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      <span class="btn-label">Check inbox</span>
+    </button>
+    <div class="col-control" data-only="outreach">
+      <button class="chip" id="searchSetBtn" type="button" aria-haspopup="true" aria-controls="searchPopover">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:-2px;"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <span id="activeSearchLabel">My search</span> ▾
+      </button>
+      <div class="col-popover wide" id="searchPopover" hidden>
+        <p class="col-popover-title">Saved searches</p>
+        <ul class="col-list" id="searchList"></ul>
+        <button class="reset-cols-btn" id="newSearchBtn" type="button">+ New search</button>
+        <button class="reset-cols-btn" id="exportAllBtn" type="button">⇩ Export all (CSV)</button>
+      </div>
+    </div>
+    <div class="col-control" data-only="outreach">
+      <button class="chip" id="criteriaBtn" type="button" aria-haspopup="true" aria-controls="criteriaPopover">Criteria ▾</button>
+      <div class="col-popover" id="criteriaPopover" hidden style="width:280px;">
+        <p class="fetch-criteria">Criteria: <strong id="critText" title=""></strong> — <a href="#" id="editCriteriaLink" onclick="return false;">edit criteria</a></p>
+      </div>
+    </div>
+    <div class="col-control" data-only="outreach">
+      <button class="btn ghost" id="addMenuBtn" type="button" aria-haspopup="true" aria-controls="addPopover">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Add ▾
+      </button>
+      <div class="col-popover" id="addPopover" hidden style="width:200px;">
+        <button class="menu-item" id="addCompanyBtn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Add manually
+        </button>
+        <button class="menu-item" id="importBtn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+          Import from sheet
+        </button>
+      </div>
+    </div>
+    <button class="btn ghost" id="enrichSelectedBtn" type="button" data-only="outreach" disabled>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>
+      <span class="btn-label">Enrich selected</span>
+    </button>
+  </div>
+
+  <div class="view-bar">
+    <span class="view-bar-label">View</span>
+    <div class="view-bar-chips">
+    <div class="col-control">
+      <button class="chip" id="statusFilterBtn" type="button" aria-haspopup="true" aria-controls="statusPopover">Status ▾</button>
+      <div class="col-popover" id="statusPopover" hidden style="width:220px;">
+        <p class="col-popover-title">Filter by status</p>
+        <ul class="col-list" id="statusList"></ul>
+      </div>
+    </div>
+    <div class="col-control">
+      <button class="chip" id="decisionFilterBtn" type="button" aria-haspopup="true" aria-controls="decisionPopover">Your call ▾</button>
+      <div class="col-popover" id="decisionPopover" hidden style="width:190px;">
+        <p class="col-popover-title">Filter by your call</p>
+        <ul class="col-list" id="decisionList"></ul>
+      </div>
+    </div>
+    <div class="col-control" data-only="outreach">
+      <button class="chip" id="sourceFilterBtn" type="button" aria-haspopup="true" aria-controls="sourcePopover">Source ▾</button>
+      <div class="col-popover" id="sourcePopover" hidden style="width:240px;">
+        <p class="col-popover-title">Filter by how they were found</p>
+        <ul class="col-list" id="sourceList"></ul>
+      </div>
+    </div>
+    <div class="col-control" data-only="outreach">
+      <button class="chip" id="colsBtn" type="button" aria-haspopup="true" aria-controls="colPopover">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:-2px;"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>
+        Columns
+      </button>
+      <div class="col-popover" id="colPopover" hidden>
+        <p class="col-popover-title">Show &amp; order columns</p>
+        <ul class="col-list" id="colList"></ul>
+        <button class="reset-cols-btn" id="resetCols" type="button">Reset to default</button>
+      </div>
+    </div>
+    <span class="filter-summary" id="filterSummary"></span>
+    </div>
+    <label class="search">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="searchInput" placeholder="Search companies or founders" />
+    </label>
+  </div>
+
+  <div class="layout">
+
+    <div class="panel board-scroll">
+      <table class="board">
+        <thead>
+          <tr>
+            <th class="bulk-checkbox" data-only="outreach"><input type="checkbox" id="selectAllCheckbox" aria-label="Select all companies for bulk enrich" /></th>
+            <th data-field="company" data-sort-key="name">Company</th>
+            <th data-field="funding">Latest funding</th>
+            <th data-field="location">Location</th>
+            <th data-field="status">Status</th>
+            <th data-field="decision">Your call</th>
+            <th data-field="touch">Last touch</th>
+            <th data-field="lastUpdated" data-sort-key="lastUpdatedRaw">Last updated</th>
+            <th data-field="dateAdded">Date added</th>
+            <th data-field="contacts">Contacts</th>
+            <th data-field="followup">Follow-up</th>
+            <th data-field="source">Source</th>
+            <th data-field="role">Role</th>
+            <th data-field="recruiter">From</th>
+            <th data-field="reply">Your reply</th>
+          </tr>
+        </thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+      <p class="board-empty" id="boardEmpty" hidden></p>
+    </div>
+  </div>
+</div>
+
+<div class="drawer-overlay" id="drawerOverlay">
+    <div class="panel drawer" id="drawerPanel">
+      <div class="drawer-head">
+        <div class="drawer-head-row">
+          <p class="name" id="drawerName">—</p>
+          <div class="drawer-head-actions">
+            <button class="btn ghost enrich-btn" id="enrichBtn" type="button" data-drawer="outreach">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>
+              <span class="btn-label">Enrich</span>
+            </button>
+            <button class="icon-btn" id="expandDrawerBtn" type="button" aria-label="Expand detail panel">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="expandIcon"><path d="M9 3H4v5M15 3h5v5M20 15v5h-5M4 15v5h5"/></svg>
+            </button>
+            <button class="icon-btn" id="closeDrawerBtn" type="button" aria-label="Close detail panel">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="drawer-sub" id="drawerSub" hidden></p>
+        <div class="tag-row" id="drawerTags"></div>
+        <p class="enriched-on" id="drawerEnriched"></p>
+        <div class="posting-banner" id="drawerPosting" hidden></div>
+      </div>
+
+      <div class="drawer-section">
+        <p class="section-label">
+          Contacts
+          <button class="add-contact-btn" type="button" id="addContactBtn">+ Add contact</button>
+        </p>
+        <div class="contact-list" id="contactList"></div>
+        <p class="contact-hint" data-drawer="outreach">The email below goes to everyone here in one message. The LinkedIn message is per person — click a row to switch whose you're viewing.</p>
+      </div>
+
+      <div class="drawer-section">
+        <p class="section-label">
+          Stage
+          <select class="stage-select" id="stageSelect">
+            <option value="added">Added</option>
+            <option value="researching">Researching</option>
+            <option value="contacted">Contacted</option>
+            <option value="replied">Replied</option>
+            <option value="interview">Interview</option>
+            <option value="offer">Offer</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </p>
+        <div class="stepper" id="stepper"></div>
+        <p class="settings-hint" id="rejectedNote" style="display:none;margin-top:8px;">This lead is closed — reopen anytime by changing the stage above.</p>
+        <div class="decision-row">
+          <span class="decision-row-label">Your call</span>
+          <select class="stage-select" id="decisionSelect">
+            <option value="pursuing">Pursuing</option>
+            <option value="onhold">On hold</option>
+            <option value="notfit">Not a fit</option>
+            <option value="withdrawn">Withdrawn</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+        <p class="settings-hint">Independent of Stage — this is your own read on the company, not what's happened in the conversation.</p>
+      </div>
+
+      <div class="drawer-section" id="replySection" hidden>
+        <p class="section-label">Your reply</p>
+        <p class="settings-hint" id="replyEmpty">Claude reads the whole conversation and any PDF, Word or text attachments, then drafts an answer using your resume and preferences.</p>
+        <button class="btn primary" id="draftReplyBtn" type="button">Draft reply</button>
+        <div class="draft-card" id="replyCard">
+          <div class="draft-to" id="replyTo"></div>
+          <p class="reply-note warn" id="replyWarning"></p>
+          <p class="reply-note" id="replyFiles"></p>
+          <p class="reply-note" id="replyBlanks" style="padding-bottom:8px"></p>
+          <textarea class="reply-text" id="replyText" aria-label="Your reply"></textarea>
+          <div class="draft-actions" style="padding-top:12px">
+            <button class="btn primary" id="replyGmailBtn" type="button">Save to Gmail Drafts</button>
+            <button class="copy-btn" id="copyReplyBtn" type="button" title="Copy reply" aria-label="Copy reply"></button>
+          </div>
+          <div class="refine-row">
+            <input type="text" class="refine-input" id="replyInstruction" placeholder="Ask Claude to revise, e.g. “shorter, ask about the team”" />
+            <button class="btn ghost refine-btn" id="reviseReplyBtn" type="button">Redraft</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section" data-drawer="outreach">
+        <p class="section-label">
+          <span class="draft-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>
+            Drafted by Claude
+          </span>
+          <span class="version-flip">
+            <button class="flip-btn" id="prevVersionBtn" type="button" aria-label="Previous version">‹</button>
+            <span id="versionLabel">v1 of 1</span>
+            <button class="flip-btn" id="nextVersionBtn" type="button" aria-label="Next version">›</button>
+          </span>
+        </p>
+        <p class="empty-state" id="draftEmptyState" hidden>Add or enrich a contact before drafting outreach.</p>
+        <div class="draft-card" id="draftCard">
+          <div class="draft-to" id="draftTo"></div>
+          <div class="draft-subject-row">
+            <div class="draft-subject" id="draftSubject"></div>
+            <button class="copy-btn" id="copySubjectBtn" type="button" title="Copy subject" aria-label="Copy subject"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+          </div>
+          <div class="draft-body-wrap">
+            <div class="draft-body" id="draftBody"></div>
+            <button class="copy-btn body-copy" id="copyBodyBtn" type="button" title="Copy email" aria-label="Copy email body"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+          </div>
+          <div class="draft-actions">
+            <button class="btn primary" id="openGmailBtn" type="button" title="Opens a Gmail window with this email filled in">Open in Gmail</button>
+            <button class="btn primary" id="sendEmailBtn" type="button">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+              <span id="sendEmailLabel">Mark as sent</span>
+            </button>
+          </div>
+          <div class="refine-row">
+            <input type="text" class="refine-input" id="refineInput" placeholder="Ask Claude to revise — e.g. “shorter, lead with the Loom”" />
+            <button class="btn ghost refine-btn" id="regenerateBtn" type="button">Regenerate</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section" data-drawer="outreach">
+        <p class="section-label">
+          LinkedIn message
+          <button class="ai-generate-btn" id="generateLinkedinBtn" type="button" title="Generate LinkedIn message" aria-label="Generate LinkedIn message">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>
+          </button>
+        </p>
+        <p class="empty-state" id="linkedinEmptyState" hidden>Add or enrich a contact before drafting a LinkedIn message.</p>
+        <div class="draft-card" id="linkedinCard">
+          <div class="draft-body-wrap">
+            <div class="draft-body" id="linkedinBody" style="padding-top:14px"></div>
+            <button class="copy-btn body-copy" id="copyLinkedinBodyBtn" type="button" title="Copy message" aria-label="Copy LinkedIn message"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+          </div>
+          <div class="manual-note">↳ sends stay manual — LinkedIn automation risks account restrictions</div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <p class="section-label">Notes</p>
+        <p class="notes-sublabel">Overview — shown in the table</p>
+        <input type="text" class="notes-overview-field" id="notesOverviewField" placeholder="e.g. 2nd follow-up sent, 15 Aug" />
+        <p class="notes-sublabel" style="margin-top:10px;">Details</p>
+        <textarea class="notes-field" id="notesField"></textarea>
+        <div class="followup">
+          <span class="flag" id="followupFlag">●</span> <span id="followupText"></span>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <p class="section-label">
+          Activity
+          <button class="add-contact-btn" type="button" id="viewHistoryBtn">View full history</button>
+        </p>
+        <ul class="activity-list" id="activityList"></ul>
+        <p class="settings-hint">Every change is logged with who made it — you, or Claude acting on a request — so nothing gets edited silently.</p>
+      </div>
+
+      <div class="drawer-footer">
+        <button class="btn ghost archive-btn" id="archiveBtn" type="button">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 001 1h12a1 1 0 001-1V8M10 13h4"/></svg>
+          <span class="btn-label">Archive company</span>
+        </button>
+        <span class="archive-hint">Archived, not deleted — restore anytime. No hard deletes.</span>
+      </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <p class="modal-title" id="settingsTitle">Settings</p>
+      <button class="icon-btn" id="closeSettings" aria-label="Close settings">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <section class="settings-section">
+        <p class="settings-label">Claude access</p>
+        <div class="settings-row">
+          <div class="status-pill connected" id="claudeModePill">
+            <span class="status-dot"></span>
+            Connected via Claude Code login
+          </div>
+        </div>
+        <p class="settings-hint">Uses your Claude Code login unless you add an Anthropic API key below, which is billed per use.</p>
+      </section>
+
+      <section class="settings-section">
+        <p class="settings-label">Email</p>
+        <div class="settings-row">
+          <div class="status-pill neutral" id="gmailPill"></div>
+          <button class="btn ghost" id="gmailDisconnectBtn" type="button">Disconnect</button>
+          <input type="file" id="gmailClientFile" accept=".json,application/json" hidden />
+        </div>
+        <p class="settings-hint" id="gmailHint"></p>
+        <p class="settings-hint" id="inboxRow" hidden><span id="inboxStatus"></span> <button class="btn ghost small" id="inboxOffBtn" type="button">Turn off</button></p>
+        <details class="setup-guide" id="gmailGuide">
+          <summary>Set up automatic drafts (optional)</summary>
+          <p class="settings-hint">Adds two things: drafts created in your Gmail with your resume attached, and Check replies. You make your own free Google project, so no one else is involved. Use the Google account you email from, and check that the new project is selected at the top of each page.</p>
+          <ol>
+            <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener noreferrer">Create a project</a> named Shortlist.</li>
+            <li><a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener noreferrer">Enable the Gmail API</a>.</li>
+            <li><a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener noreferrer">Set up the consent screen</a>: click Get started, enter Shortlist and your email, choose <strong>External</strong>, and finish.</li>
+            <li><a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener noreferrer">Open Audience</a> and add your own Gmail address under <strong>Test users</strong>.</li>
+            <li><a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Create a client</a> of type <strong>Desktop app</strong>, then download its JSON straight away. Keep that file private.</li>
+            <li>Upload the file here: <button class="btn ghost small" id="gmailClientBtn" type="button">Upload Google credentials</button></li>
+            <li>Sign in: <button class="btn primary small" id="gmailConnectBtn" type="button">Connect Gmail</button> Google warns that the app is unverified, because it's your own. Continue, and tick both permissions.</li>
+          </ol>
+          <p class="settings-hint"><strong>Signed out after 7 days?</strong> Google does that to projects in testing. Click Connect Gmail again, or use Publish app on the Audience page, which needs the <a href="https://console.cloud.google.com/auth/branding" target="_blank" rel="noopener noreferrer">Branding page</a> filled in first.</p>
+          <p class="settings-hint"><strong>"Access blocked"?</strong> The account you signed in with isn't the test user from step 4.</p>
+          <p class="settings-hint">Google's permissions cover sending and reading all your mail. Shortlist has no code that sends. Check replies looks only at threads its own drafts started, and Check inbox stays off until you start it.</p>
+        </details>
+      </section>
+
+      <section class="settings-section">
+        <p class="settings-label">API keys</p>
+        <p class="settings-hint" style="margin-bottom:10px;">All optional. Saved in <span id="secretStoreName"></span>, and never shown again after saving.</p>
+        <div id="apiKeyRows"></div>
+      </section>
+
+      <section class="settings-section">
+        <p class="settings-label">LinkedIn</p>
+        <div class="settings-row">
+          <div class="status-pill neutral">
+            <span class="status-dot"></span>
+            Not connected — by design
+          </div>
+        </div>
+        <p class="settings-hint">Drafts are generated for you to copy and send yourself. Automating LinkedIn sends risks account restrictions under their terms.</p>
+      </section>
+
+      <section class="settings-section">
+        <p class="settings-label">Your outreach kit</p>
+        <p class="settings-hint" style="margin-bottom:10px;">Used to fill in every drafted email and message.</p>
+        <div class="kit-field">
+          <label>Resume</label>
+          <input type="text" id="kitResume" placeholder="No resume uploaded" readonly />
+          <button class="btn ghost" id="resumeUploadBtn" type="button">Upload PDF</button>
+          <button class="btn ghost" id="resumeRemoveBtn" type="button">Remove</button>
+          <input type="file" id="resumeFile" accept=".pdf,application/pdf" hidden />
+        </div>
+        <div class="kit-field">
+          <label>Loom intro</label>
+          <input type="text" id="kitLoom" placeholder="loom.com/share/…" />
+        </div>
+        <div class="kit-field">
+          <label>GitHub</label>
+          <input type="text" id="kitGithub" placeholder="github.com/…" />
+        </div>
+        <div class="kit-field">
+          <label>Personal site</label>
+          <input type="text" id="kitPortfolio" placeholder="https://…" />
+        </div>
+        <p class="settings-hint">These links are used in outreach to companies you found. Replies to job emails use only your resume.</p>
+      </section>
+
+      <section class="settings-section">
+        <p class="settings-label">Defaults for new searches</p>
+        <div class="kit-field stacked">
+          <label>Criteria</label>
+          <textarea id="kitCriteriaDefault" placeholder="e.g. Seed to Series B, funded in the last 12 months, Berlin or remote"></textarea>
+        </div>
+        <div class="kit-field stacked" style="margin-top:10px;">
+          <label>What you're looking for</label>
+          <input type="text" id="kitLookingFor" placeholder="e.g. a remote data analyst role" />
+        </div>
+        <p class="settings-hint" style="margin-top:6px;">Stated explicitly in every generated email's closing ask — a company might not be hiring full-time but could still say yes to this. Each search can override it with its own goal.</p>
+        <div class="kit-field stacked" style="margin-top:10px;">
+          <label>Availability line</label>
+          <input type="text" id="kitAvailability" placeholder="e.g. I'm based in Berlin and available to join immediately." />
+        </div>
+        <p class="settings-hint" style="margin-top:6px;">Added to every generated email just before the closing thanks, so it's never dropped (unlike wording in the templates below, which is only a style guide). Leave blank to skip.</p>
+      </section>
+
+      <section class="settings-section">
+        <p class="settings-label">Email template — cold outreach</p>
+        <p class="settings-hint" style="margin-bottom:10px;">Used for companies you're proactively reaching out to (Fetch, manually added) — no confirmed opening, so the pitch has to earn attention. Paste an example of how you like these to read — tone and structure of the body. Claude uses it as a style reference, not a fill-in-the-blanks template. Its closing/sign-off is ignored — see Email signature below, which is what actually gets used. Links render as clickable in your drafts — paste a raw URL, or use markdown <code>[label](url)</code> for a custom link label.</p>
+        <div class="kit-field stacked">
+          <label>Reference email</label>
+          <textarea id="kitEmailTemplate" style="min-height:140px;" placeholder="e.g. Subject: Congrats on the raise, Sam + Priya!&#10;&#10;Hi Sam and Priya,&#10;&#10;Congrats on the raise! I'm a data analyst with experience in...&#10;Here's my [portfolio](https://example.com/portfolio).&#10;&#10;Would love to chat."></textarea>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <p class="settings-label">Email template — responding to a posting</p>
+        <p class="settings-hint" style="margin-bottom:10px;">Used for companies found via an actual open job posting (Find job postings) — you already have a confirmed reason to write in, so this can be more direct and less of a pitch. Leave blank to fall back to the cold-outreach template above.</p>
+        <div class="kit-field stacked">
+          <label>Reference email</label>
+          <textarea id="kitEmailTemplatePosting" style="min-height:140px;" placeholder="e.g. Subject: Applying for the Data Analyst role&#10;&#10;Hi Sam and Priya,&#10;&#10;I saw your Data Analyst posting and wanted to apply directly. I'm a data analyst with experience in...&#10;Here's my [portfolio](https://example.com/portfolio).&#10;&#10;Would love to chat."></textarea>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <p class="settings-label">Email signature</p>
+        <p class="settings-hint" style="margin-bottom:10px;">Appended to every generated email exactly as written here — the AI never writes your closing or signature itself, so it can't get your name or details wrong. Leave blank and no signature will be added.</p>
+        <div class="kit-field stacked">
+          <label>Signature block</label>
+          <textarea id="kitEmailSignature" style="min-height:100px;" placeholder="e.g. Best,&#10;Your Name&#10;LinkedIn: https://www.linkedin.com/in/your-name&#10;GitHub: https://github.com/your-name"></textarea>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn ghost" id="cancelSettings" type="button">Cancel</button>
+      <button class="btn primary" id="saveSettingsBtn" type="button">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logModalTitle" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <p class="modal-title" id="logModalTitle">LLM call log</p>
+      <button class="icon-btn" id="closeLogModal" aria-label="Close log">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="log-meta" id="logMeta"></div>
+      <pre class="log-content" id="logContent"></pre>
+      <p class="settings-hint">Every Fetch, Enrich, Regenerate, and Check replies call is logged in full — prompt, reasoning, and result — so it can be audited or reused later.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="copyLogBtn" type="button">Copy</button>
+      <button class="btn ghost" id="closeLogModalFoot" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="runsModal" role="dialog" aria-modal="true" aria-labelledby="runsModalTitle" hidden>
+  <div class="modal wide">
+    <div class="modal-head">
+      <p class="modal-title" id="runsModalTitle">LLM call logs</p>
+      <button class="icon-btn" id="closeRunsModal" aria-label="Close logs">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="settings-hint" id="runsModalScope" style="margin:0 0 12px;">Every Fetch, Enrich, Regenerate, and Check replies call the app makes to Claude, in order — newest first.</p>
+      <div class="import-preview-wrap">
+        <table class="import-preview-table" id="runsTable"></table>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="closeRunsModalFoot" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="inboxModal" role="dialog" aria-modal="true" aria-labelledby="inboxTitle" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <p class="modal-title" id="inboxTitle">Find job opportunities in your inbox</p>
+      <button class="icon-btn" id="closeInboxModal" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="kit-field">
+        <label for="inboxRange">Look back</label>
+        <select id="inboxRange">
+          <option value="0">Today only</option>
+          <option value="7" selected>Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+      </div>
+      <p class="settings-hint">You choose this once. After that, Shortlist checks only new mail, whenever you open it and every 30 minutes while it stays open.</p>
+      <p class="settings-hint"><strong>What Claude sees:</strong> the sender, subject and preview of each email, and the full text of the ones that look like job opportunities. Shortlist changes nothing in your mailbox. This uses your Claude allowance, and longer periods use more. You can turn it off in Settings.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="cancelInbox" type="button">Cancel</button>
+      <button class="btn primary" id="startInbox" type="button">Check inbox</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="searchFormModal" role="dialog" aria-modal="true" aria-labelledby="searchFormTitle" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <p class="modal-title" id="searchFormTitle">New search</p>
+      <button class="icon-btn" id="closeSearchFormModal" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="kit-field">
+        <label>Name</label>
+        <input type="text" id="searchFormName" placeholder="e.g. Berlin &amp; remote" />
+      </div>
+      <div class="kit-field stacked">
+        <label>Criteria</label>
+        <textarea id="searchFormCriteria" placeholder="What kind of companies to find, in your own words — funding stage, location, sector, whatever matters to you."></textarea>
+      </div>
+      <div class="kit-field stacked" style="margin-top:10px;">
+        <label>Goal</label>
+        <input type="text" id="searchFormGoal" placeholder="e.g. a remote data analyst role — what you're asking these companies for" />
+      </div>
+      <p class="settings-hint" style="margin-top:6px;">Overrides your default goal (set in Settings) just for companies found by this search.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="cancelSearchForm" type="button">Cancel</button>
+      <button class="btn primary" id="saveSearchForm" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle" hidden>
+  <div class="modal wide">
+    <div class="modal-head">
+      <p class="modal-title" id="importModalTitle">Import from your sheet</p>
+      <button class="icon-btn" id="closeImportModal" aria-label="Close import">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+
+      <section class="settings-section" id="importStep1">
+        <p class="settings-label">1. Bring in your rows</p>
+        <p class="settings-hint" style="margin:0 0 10px;">Export your Google Sheet as CSV and paste it below, or upload the file directly. First row should be your column headers.</p>
+        <textarea class="import-textarea" id="importText" placeholder="Company,Status,Location,Notes&#10;Kestrel Health,Replied,Remote,Waiting on Loom&#10;Verdant Logistics,Interview,Bengaluru,..."></textarea>
+        <div class="import-file-row">
+          <label class="btn ghost small import-file-label" for="importFile">Choose CSV file</label>
+          <input type="file" id="importFile" accept=".csv,.tsv,.txt" hidden />
+          <span class="settings-hint" id="importFileName" style="margin:0;">or paste above</span>
+        </div>
+        <button class="btn primary" id="previewImportBtn" type="button" style="margin-top:12px;">Preview import</button>
+      </section>
+
+      <section class="settings-section" id="importStep2" hidden>
+        <p class="settings-label">2. Match your columns</p>
+        <p class="settings-hint" style="margin:0 0 10px;">We guessed these — fix anything that's wrong.</p>
+        <div id="importMapping" class="import-mapping"></div>
+      </section>
+
+      <section class="settings-section" id="importStep3" hidden>
+        <p class="settings-label">3. Preview</p>
+        <div class="import-preview-wrap">
+          <table class="import-preview-table" id="importPreviewTable"></table>
+        </div>
+        <p class="settings-hint" id="importSummary" style="margin-top:10px;"></p>
+      </section>
+
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="cancelImport" type="button">Cancel</button>
+      <button class="btn primary" id="confirmImportBtn" type="button" hidden>Import</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ── Data ────────────────────────────────────────────────
+  var STATUS_META = {
+    added:       { label: 'Added',       cls: 'st-added' },
+    researching: { label: 'Researching', cls: 'st-researching' },
+    contacted:   { label: 'Contacted',   cls: 'st-contacted' },
+    replied:     { label: 'Replied',     cls: 'st-replied' },
+    interview:   { label: 'Interview',   cls: 'st-interview' },
+    offer:       { label: 'Offer',       cls: 'st-offer' },
+    rejected:    { label: 'Rejected',    cls: 'st-rejected' }
+  };
+  var STAGE_ORDER = ['added', 'researching', 'contacted', 'replied', 'interview', 'offer'];
+
+  // "Your call" — independent of Stage. Stage tracks what happened in the
+  // conversation; this tracks your own read on the company, settable any time.
+  var DECISION_META = {
+    pursuing:  { label: 'Pursuing', color: 'var(--ink-faint)' },
+    onhold:    { label: 'On hold', color: '#8B7FA8' },
+    notfit:    { label: 'Not a fit', color: '#8A9690' },
+    withdrawn: { label: 'Withdrawn', color: '#A87F8B' },
+    closed:    { label: 'Closed', color: 'var(--st-rejected)' }
+  };
+
+  var FIELD_DEFS = [
+    { key: 'company',  label: 'Company',    locked: true },
+    { key: 'funding',  label: 'Latest funding' },
+    { key: 'location', label: 'Location' },
+    { key: 'status',   label: 'Status' },
+    { key: 'decision', label: 'Your call' },
+    { key: 'touch',    label: 'Last touch' },
+    { key: 'lastUpdated', label: 'Last updated' },
+    { key: 'dateAdded', label: 'Date added' },
+    { key: 'contacts', label: 'Contacts' },
+    { key: 'followup', label: 'Follow-up' },
+    { key: 'source',   label: 'Source' }
+  ];
+
+  var COMPANIES = {};
+  var SEARCHES = {};
+  var appSettings = {};
+
+  var currentOrderIds = [];
+  var selectedForEnrich = new Set();
+  var enrichingIds = new Set();
+  var generatingLinkedinIds = new Set();
+  var regeneratingIds = new Set();
+  var verifyingIds = new Set();
+  var currentSort = { key: 'lastUpdatedRaw', dir: 'desc' };
+  var selectedId = null;
+  var drawerIsOpen = false;
+  var DEFAULT_COL_ORDER = FIELD_DEFS.map(function (f) { return f.key; });
+  var DEFAULT_COL_HIDDEN = ['contacts', 'followup', 'source'];
+  var COL_STATE_KEY = 'shortlist_column_state';
+
+  function loadColumnState() {
+    try {
+      var raw = localStorage.getItem(COL_STATE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.colOrder) || !Array.isArray(parsed.colHidden)) return null;
+      // Guard against a saved state that predates a field being added or
+      // removed from FIELD_DEFS since it was last written.
+      var savedOrder = parsed.colOrder.filter(function (k) { return DEFAULT_COL_ORDER.indexOf(k) !== -1; });
+      DEFAULT_COL_ORDER.forEach(function (k) { if (savedOrder.indexOf(k) === -1) savedOrder.push(k); });
+      var savedHidden = parsed.colHidden.filter(function (k) { return DEFAULT_COL_ORDER.indexOf(k) !== -1; });
+      return { colOrder: savedOrder, colHidden: new Set(savedHidden) };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveColumnState() {
+    try {
+      localStorage.setItem(COL_STATE_KEY, JSON.stringify({ colOrder: colOrder, colHidden: Array.from(colHidden) }));
+    } catch (e) { /* localStorage unavailable (private mode, quota) — persistence just won't stick */ }
+  }
+
+  var savedColState = loadColumnState();
+  var colOrder = savedColState ? savedColState.colOrder : DEFAULT_COL_ORDER.slice();
+  var colHidden = savedColState ? savedColState.colHidden : new Set(DEFAULT_COL_HIDDEN);
+
+  var notifications = [];
+  var unreadNotifications = 0;
+  var activeSearchId = null;
+
+  function apiFetch(url, opts) {
+    opts = opts || {};
+    if (opts.body && !(opts.body instanceof FormData)) {
+      opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    }
+    return fetch(url, opts).then(function (res) {
+      if (!res.ok) {
+        return res.json().catch(function () { return {}; }).then(function (err) {
+          // detail is usually a plain string, but some endpoints (e.g. the
+          // duplicate-company check) send a {message, companyId} object so
+          // the caller can act on it, not just display it.
+          var detail = err.detail;
+          var isStructured = detail && typeof detail === 'object';
+          var error = new Error((isStructured ? detail.message : detail) || (res.status + ' ' + res.statusText));
+          if (isStructured && detail.companyId != null) error.companyId = detail.companyId;
+          if (isStructured && detail.needsConfirm) error.needsConfirm = true;
+          throw error;
+        });
+      }
+      return res.status === 204 ? null : res.json();
+    });
+  }
+
+  function upsertCompany(company) {
+    var isNew = !COMPANIES[company.id];
+    COMPANIES[company.id] = company;
+    if (isNew) {
+      currentOrderIds.push(company.id);
+      // Enrich selected is for the AI/funding-fetch flow - job-posting
+      // companies (found via Find job postings) aren't auto-added, though
+      // they can still be checked manually if wanted.
+      if (wantsEnrich(company)) {
+        selectedForEnrich.add(String(company.id));
+      }
+    }
+    return company;
+  }
+
+  function refreshNotifications() {
+    return apiFetch('/api/notifications').then(function (list) {
+      notifications = list;
+      unreadNotifications = list.filter(function (n) { return n.unread; }).length;
+      renderNotifications();
+    });
+  }
+
+  function loadAll() {
+    // Safe to call more than once (e.g. a full refresh after bulk enrich) —
+    // rebuilds these from scratch each time instead of appending, and keeps
+    // whichever search is currently selected instead of resetting to the first.
+    return Promise.all([
+      apiFetch('/api/companies'),
+      apiFetch('/api/searches'),
+      apiFetch('/api/settings'),
+      apiFetch('/api/notifications'),
+    ]).then(function (results) {
+      var companiesList = results[0], searchesList = results[1], settingsData = results[2], notifList = results[3];
+      COMPANIES = {};
+      currentOrderIds = [];
+      companiesList.forEach(function (c) { COMPANIES[c.id] = c; currentOrderIds.push(c.id); });
+      SEARCHES = {};
+      searchesList.forEach(function (s) { SEARCHES[s.id] = s; });
+      if (!SEARCHES[activeSearchId]) activeSearchId = searchesList.length ? searchesList[0].id : null;
+      appSettings = settingsData;
+      renderSendLabel();
+      notifications = notifList;
+      unreadNotifications = notifList.filter(function (n) { return n.unread; }).length;
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function linkify(text) {
+    var html = escapeHtml(text);
+    var placeholders = [];
+    // Markdown links: [label](url) — pulled out first and stashed behind a
+    // placeholder so the raw-URL pass below doesn't also try to linkify the
+    // url inside the parens.
+    html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|www\.[^\s)]+)\)/g, function (_, label, url) {
+      var href = url.indexOf('http') === 0 ? url : 'https://' + url;
+      placeholders.push('<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + label + '</a>');
+      return '@@LINKIFY_' + (placeholders.length - 1) + '@@';
+    });
+    // Raw URLs
+    html = html.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/g, function (match) {
+      var trail = '';
+      var trailing = match.match(/[.,!?;:)]+$/);
+      if (trailing) {
+        trail = trailing[0];
+        match = match.slice(0, -trail.length);
+      }
+      var href = match.indexOf('http') === 0 ? match : 'https://' + match;
+      return '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + match + '</a>' + trail;
+    });
+    return html.replace(/@@LINKIFY_(\d+)@@/g, function (_, i) { return placeholders[i]; });
+  }
+  function renderPostingBanner(c) {
+    var el = $('drawerPosting');
+    if (c.inboxThreadId) {
+      var mailUrl = 'https://mail.google.com/mail/u/?authuser=' + encodeURIComponent((appSettings.gmail || {}).address || '') +
+        '#all/' + encodeURIComponent(c.inboxThreadId);
+      el.innerHTML = 'From your inbox: <strong>' + escapeHtml(c.inboxSubject) + '</strong><br><a href="' + escapeHtml(mailUrl) +
+        '" target="_blank" rel="noopener noreferrer">Open the email in Gmail</a>';
+      el.hidden = false;
+      return;
+    }
+    var raw = (c.postingContext || '').trim();
+    if (!raw) { el.hidden = true; return; }
+    var m = raw.match(/^(.*?)\s*-\s*(https?:\/\/\S+|mailto:\S+)$/);
+    var title = m ? m[1] : raw;
+    var url = m ? m[2] : '';
+    var html = 'Found via an open posting: <strong>' + escapeHtml(title) + '</strong>';
+    if (url) html += '<br><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(url) + '</a>';
+    el.innerHTML = html;
+    el.hidden = false;
+  }
+  function firstName(name) { return name.split(' ')[0]; }
+  function decisionBadgeHtml(key) {
+    var d = DECISION_META[key];
+    if (!d || !d.color) return '';
+    return '<span class="decision-badge" style="color:' + d.color + ';border-color:' + d.color + ';background:color-mix(in srgb, ' + d.color + ' 14%, transparent);">' + d.label + '</span>';
+  }
+  function decisionCellHtml(c) {
+    var badge = decisionBadgeHtml(c.decision) || '<span class="touch">—</span>';
+    if (!c.notesOverview) return badge;
+    return badge + '<div class="decision-overview" title="' + escapeHtml(c.notesOverview) + '">' + escapeHtml(c.notesOverview) + '</div>';
+  }
+  function $(id) { return document.getElementById(id); }
+
+  // ── Toast ───────────────────────────────────────────────
+  var toastTimer;
+  function toast(message) {
+    var el = $('toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  // ── Copy-to-clipboard ──────────────────────────────────────
+  var COPY_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
+
+  // ── Email verify status → icon/class/title ─────────────────
+  var VERIFY_GOOD = new Set(['valid']);
+  var VERIFY_BAD = new Set(['invalid', 'spamtrap', 'abuse', 'do_not_mail']);
+  function verifyIconHtml(status) {
+    var shield = 'M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z';
+    var mark = VERIFY_GOOD.has(status) ? 'M9 12l2 2 4-4' : VERIFY_BAD.has(status) ? 'M9.5 9.5l5 5M14.5 9.5l-5 5' : '';
+    return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="' + shield + '"/>' +
+      (mark ? '<path d="' + mark + '"/>' : '') + '</svg>';
+  }
+  function verifyClass(status) {
+    if (VERIFY_GOOD.has(status)) return 'verify-valid';
+    if (VERIFY_BAD.has(status)) return 'verify-invalid';
+    if (status === 'catch-all' || status === 'unknown') return 'verify-inconclusive';
+    return '';
+  }
+  function verifyTitle(status, detail) {
+    if (status === 'unchecked') return 'Verify email';
+    return (detail || status) + ' — click to re-verify';
+  }
+  function copyToClipboard(text, label) {
+    if (!text) return;
+    navigator.clipboard.writeText(text)
+      .then(function () { toast(label || 'Copied'); })
+      .catch(function () { toast('Could not copy — clipboard access denied'); });
+  }
+  // Delegated so per-email copy buttons rebuilt on every render don't need
+  // their listeners rewired, and static ones just read the DOM live.
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.copy-btn');
+    if (!btn) return;
+    e.stopPropagation();
+    if (btn.dataset.copy !== undefined) { copyToClipboard(btn.dataset.copy, btn.dataset.copyLabel); return; }
+    if (btn.id === 'copySubjectBtn') { copyToClipboard($('draftSubject').textContent, 'Subject copied'); return; }
+    if (btn.id === 'copyBodyBtn') { copyToClipboard($('draftBody').innerText, 'Email copied'); return; }
+    if (btn.id === 'copyLinkedinBodyBtn') { copyToClipboard($('linkedinBody').innerText, 'Message copied'); return; }
+  });
+
+  // ── Table ───────────────────────────────────────────────
+  function cell(field, html, extraClass) {
+    var td = document.createElement('td');
+    td.dataset.field = field;
+    if (extraClass) td.className = extraClass;
+    td.innerHTML = html;
+    return td;
+  }
+
+  function buildRow(id) {
+    var c = COMPANIES[id];
+    var tr = document.createElement('tr');
+    tr.dataset.id = id;
+    if (drawerIsOpen && id === selectedId) tr.classList.add('selected');
+    if (c.archived) tr.classList.add('archived');
+    var meta = STATUS_META[c.status];
+    var checkTd = document.createElement('td');
+    checkTd.className = 'bulk-checkbox';
+    checkTd.dataset.only = 'outreach';
+    var checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.setAttribute('aria-label', 'Select ' + c.name + ' for bulk enrich');
+    checkbox.checked = selectedForEnrich.has(String(id));
+    checkbox.addEventListener('click', function (e) { e.stopPropagation(); });
+    checkbox.addEventListener('change', function () {
+      if (checkbox.checked) selectedForEnrich.add(String(id)); else selectedForEnrich.delete(String(id));
+      updateEnrichSelectedBtn();
+    });
+    checkTd.appendChild(checkbox);
+    tr.appendChild(checkTd);
+    tr.appendChild(cell('company', '<div class="co-name">' + escapeHtml(c.name) + '</div><div class="co-sub">' + escapeHtml(c.sub) + '</div>'));
+    var fundingSub = [c.fundingAmount, c.fundingDate].filter(Boolean).join(' · ');
+    tr.appendChild(cell('funding',
+      '<div class="fund-stage">' + escapeHtml(c.funding || '—') + '</div>' +
+      (fundingSub ? '<div class="fund-sub">' + escapeHtml(fundingSub) + '</div>' : ''),
+      'funding'));
+    tr.appendChild(cell('location', escapeHtml(c.location), 'loc'));
+    tr.appendChild(cell('status', '<span class="pill ' + meta.cls + '"><span class="dot"></span>' + meta.label + '</span>'));
+    tr.appendChild(cell('decision', decisionCellHtml(c)));
+    tr.appendChild(cell('touch', escapeHtml(c.lastTouch), 'touch'));
+    tr.appendChild(cell('lastUpdated', escapeHtml(c.lastUpdated), 'touch'));
+    tr.appendChild(cell('dateAdded', escapeHtml(c.dateAdded), 'touch'));
+    tr.appendChild(cell('contacts', String(c.contacts.length), 'touch'));
+    tr.appendChild(cell('followup', c.followupDate ? escapeHtml(c.followupDate) : '—', 'touch'));
+    tr.appendChild(cell('source', escapeHtml(c.source), 'loc'));
+    tr.appendChild(cell('role', escapeHtml(c.notesOverview || '—')));
+    tr.appendChild(cell('recruiter', escapeHtml(c.contacts.length ? c.contacts[0].name : '—')));
+    tr.appendChild(cell('reply', replyState(c), 'touch'));
+    tr.addEventListener('click', function () { selectCompany(id); });
+    return tr;
+  }
+
+  function sortCurrentOrderIds() {
+    var key = currentSort.key, dir = currentSort.dir === 'asc' ? 1 : -1;
+    currentOrderIds.sort(function (a, b) {
+      var ca = COMPANIES[a], cb = COMPANIES[b];
+      var va = ca ? ca[key] : '', vb = cb ? cb[key] : '';
+      if (key === 'name') { va = (va || '').toLowerCase(); vb = (vb || '').toLowerCase(); }
+      if (va == null) va = '';
+      if (vb == null) vb = '';
+      if (va < vb) return -1 * dir;
+      if (va > vb) return 1 * dir;
+      return 0;
+    });
+  }
+
+  function updateSortIndicators() {
+    document.querySelectorAll('table.board thead th[data-sort-key]').forEach(function (th) {
+      var indicator = th.querySelector('.sort-indicator');
+      if (indicator) indicator.remove();
+      th.classList.remove('sorted');
+      if (th.dataset.sortKey === currentSort.key) {
+        th.classList.add('sorted');
+        var span = document.createElement('span');
+        span.className = 'sort-indicator';
+        span.textContent = currentSort.dir === 'asc' ? ' ▲' : ' ▼';
+        th.appendChild(span);
+      }
+    });
+  }
+
+  function renderTable() {
+    var tbody = $('boardBody');
+    tbody.innerHTML = '';
+    renderTabs();
+    sortCurrentOrderIds();
+    currentOrderIds.forEach(function (id) { tbody.appendChild(buildRow(id)); });
+    applyColumnState();
+    applyFilters();
+    updateTopbarStats();
+    updateEnrichSelectedBtn();
+    updateSortIndicators();
+  }
+
+  function updateTopbarStats() {
+    var active = currentOrderIds.map(function (id) { return COMPANIES[id]; }).filter(function (c) { return c && !c.archived; });
+    $('countCompanies').textContent = active.length;
+    $('countAwaiting').textContent = active.filter(function (c) { return c.status === 'contacted'; }).length;
+    $('countFollowup').textContent = active.filter(function (c) { return !!c.followupDate; }).length;
+  }
+
+  // The inbox view has its own fixed columns; the Columns menu is for Outreach.
+  var INBOX_COLS = ['company', 'role', 'recruiter', 'location', 'status', 'reply', 'touch', 'lastUpdated'];
+  var INBOX_ONLY_COLS = ['role', 'recruiter', 'reply'];
+  function columnHidden(field) {
+    if (currentView === 'inbox') return INBOX_COLS.indexOf(field) === -1;
+    return colHidden.has(field) || INBOX_ONLY_COLS.indexOf(field) !== -1;
+  }
+  function applyColumnState() {
+    var order = currentView === 'inbox' ? INBOX_COLS : colOrder;
+    document.querySelectorAll('.board tr').forEach(function (row) {
+      order.forEach(function (field) {
+        var el = row.querySelector('[data-field="' + field + '"]');
+        if (el) row.appendChild(el);
+      });
+      row.querySelectorAll('[data-field]').forEach(function (el) {
+        el.style.display = columnHidden(el.dataset.field) ? 'none' : '';
+      });
+    });
+  }
+
+  // Buckets the free-text `source` field (which varies per search name for
+  // AI fetch, e.g. "Fetched: My search") into a small fixed set
+  // so it can be filtered on, rather than filtering on the raw string.
+  var SOURCE_META = {
+    jobPosting: { label: 'Job posting (Find job postings)' },
+    aiFetch:    { label: 'AI fetch (funding-based)' },
+    imported:   { label: 'Imported from sheet' },
+    manual:     { label: 'Manually added' }
+  };
+  function sourceCategoryOf(c) {
+    var s = c.source || '';
+    if (s.indexOf('Gmail:') === 0) return 'inbox';
+    if (s.indexOf('Firecrawl:') === 0) return 'jobPosting';
+    if (s.indexOf('Fetched:') === 0) return 'aiFetch';
+    if (s === 'Imported from sheet') return 'imported';
+    return 'manual';
+  }
+
+  // Enrich drafts a cold email, so it's only preselected for companies that
+  // haven't already posted a role or written to the user.
+  function isInbox(c) { return sourceCategoryOf(c) === 'inbox'; }
+  function replyState(c) {
+    if (['added', 'researching'].indexOf(c.status) === -1) return 'Answered';
+    if (!c.reply) return 'Not drafted';
+    return c.reply.inGmail ? 'In Gmail Drafts' : 'Drafted';
+  }
+
+  var VIEW_KEY = 'shortlist_view';
+  var currentView = 'outreach';
+  try { if (localStorage.getItem(VIEW_KEY) === 'inbox') currentView = 'inbox'; } catch (e) { /* not saved */ }
+  function renderTabs() {
+    document.body.dataset.view = currentView;
+    var all = currentOrderIds.map(function (id) { return COMPANIES[id]; }).filter(function (c) { return c && !c.archived; });
+    var inbox = all.filter(isInbox).length;
+    $('tabOutreachCount').textContent = '(' + (all.length - inbox) + ')';
+    $('tabInboxCount').textContent = '(' + inbox + ')';
+    ['tabOutreach', 'tabInbox'].forEach(function (id) {
+      $(id).setAttribute('aria-selected', String($(id).dataset.view === currentView));
+    });
+  }
+  ['tabOutreach', 'tabInbox'].forEach(function (id) {
+    $(id).addEventListener('click', function () {
+      currentView = $(id).dataset.view;
+      try { localStorage.setItem(VIEW_KEY, currentView); } catch (e) { /* not saved */ }
+      if (drawerIsOpen) closeDrawer();
+      renderTable();
+    });
+  });
+
+  function wantsEnrich(c) {
+    return c.status === 'added' && c.decision === 'pursuing' && !c.archived &&
+      ['jobPosting', 'inbox'].indexOf(sourceCategoryOf(c)) === -1;
+  }
+
+  function applyFilters() {
+    var q = $('searchInput').value.toLowerCase().trim();
+    var total = 0, shown = 0;
+    document.querySelectorAll('#boardBody tr').forEach(function (row) {
+      var c = COMPANIES[row.dataset.id];
+      if (isInbox(c) !== (currentView === 'inbox')) { row.style.display = 'none'; return; }
+      total++;
+      var visible = true;
+      if (statusHidden.has(c.status)) visible = false;
+      if (decisionHidden.has(c.decision)) visible = false;
+      if (currentView === 'outreach' && sourceHidden.has(sourceCategoryOf(c))) visible = false;
+      if (q) {
+        var hay = (c.name + ' ' + c.contacts.map(function (ct) { return ct.name; }).join(' ')).toLowerCase();
+        if (hay.indexOf(q) === -1) visible = false;
+      }
+      row.style.display = visible ? '' : 'none';
+      if (visible) shown++;
+    });
+    $('boardEmpty').hidden = total > 0;
+    $('boardEmpty').textContent = currentView === 'outreach' ? 'No companies yet. Click Fetch companies to find some.'
+      : (appSettings.gmail || {}).connected ? 'No job emails yet. Click Check inbox to look for some.'
+      : 'Connect Gmail in Settings to add job opportunities people email you.';
+    $('filterSummary').textContent = shown === total
+      ? 'Showing all ' + total + (total === 1 ? ' company' : ' companies')
+      : 'Showing ' + shown + ' of ' + total + (total === 1 ? ' company' : ' companies');
+  }
+
+  // ── Columns popover ─────────────────────────────────────
+  function renderColPopover() {
+    var list = $('colList');
+    list.innerHTML = '';
+    var lastGroup = null;
+    colOrder.forEach(function (key, idx) {
+      var def = FIELD_DEFS.filter(function (f) { return f.key === key; })[0];
+
+      if (def.group !== lastGroup) {
+        if (def.group) {
+          var groupLi = document.createElement('li');
+          groupLi.className = 'col-group-header';
+          groupLi.textContent = def.group;
+          list.appendChild(groupLi);
+        }
+        lastGroup = def.group;
+      }
+
+      var li = document.createElement('li');
+      li.className = 'col-item' + (def.locked ? ' locked' : '') + (def.group ? ' col-item-nested' : '');
+
+      var label = document.createElement('label');
+      label.className = 'col-checkbox';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !colHidden.has(key);
+      if (def.locked) cb.disabled = true;
+      cb.addEventListener('change', function () {
+        if (cb.checked) colHidden.delete(key); else colHidden.add(key);
+        applyColumnState();
+        saveColumnState();
+      });
+      var span = document.createElement('span');
+      span.textContent = def.label;
+      label.appendChild(cb);
+      label.appendChild(span);
+      li.appendChild(label);
+
+      if (!def.locked) {
+        var btns = document.createElement('span');
+        btns.className = 'col-order-btns';
+        var up = document.createElement('button');
+        up.type = 'button'; up.className = 'order-btn'; up.textContent = '▲'; up.setAttribute('aria-label', 'Move ' + def.label + ' up');
+        up.disabled = idx <= 1;
+        up.addEventListener('click', function () { moveCol(idx, -1); });
+        var down = document.createElement('button');
+        down.type = 'button'; down.className = 'order-btn'; down.textContent = '▼'; down.setAttribute('aria-label', 'Move ' + def.label + ' down');
+        down.disabled = idx === colOrder.length - 1;
+        down.addEventListener('click', function () { moveCol(idx, 1); });
+        btns.appendChild(up); btns.appendChild(down);
+        li.appendChild(btns);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  function moveCol(idx, dir) {
+    var newIdx = idx + dir;
+    if (newIdx < 1 || newIdx >= colOrder.length) return;
+    var tmp = colOrder[idx]; colOrder[idx] = colOrder[newIdx]; colOrder[newIdx] = tmp;
+    applyColumnState();
+    renderColPopover();
+    saveColumnState();
+  }
+
+  $('resetCols').addEventListener('click', function () {
+    colOrder = DEFAULT_COL_ORDER.slice();
+    colHidden = new Set(DEFAULT_COL_HIDDEN);
+    applyColumnState();
+    renderColPopover();
+    saveColumnState();
+    toast('Columns reset to default');
+  });
+
+  var colsBtn = $('colsBtn'), colPopover = $('colPopover');
+  colsBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    colPopover.hidden = !colPopover.hidden;
+  });
+  document.addEventListener('click', function (e) {
+    if (!colPopover.hidden && !colPopover.contains(e.target) && e.target !== colsBtn) colPopover.hidden = true;
+  });
+
+  // ── Add menu (manual / import) ───────────────────────────
+  var addMenuBtn = $('addMenuBtn'), addPopover = $('addPopover');
+  addMenuBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    addPopover.hidden = !addPopover.hidden;
+  });
+  document.addEventListener('click', function (e) {
+    if (!addPopover.hidden && !addPopover.contains(e.target) && e.target !== addMenuBtn) addPopover.hidden = true;
+  });
+
+  // ── Filter persistence — Status/Your call/Source all survive a reload,
+  // the same way column show/hide already does (see COL_STATE_KEY above).
+  var FILTER_STATE_KEY = 'shortlist_filter_state';
+  function loadFilterState() {
+    try {
+      var raw = localStorage.getItem(FILTER_STATE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function saveFilterState() {
+    try {
+      localStorage.setItem(FILTER_STATE_KEY, JSON.stringify({
+        statusHidden: Array.from(statusHidden),
+        decisionHidden: Array.from(decisionHidden),
+        sourceHidden: Array.from(sourceHidden)
+      }));
+    } catch (e) { /* localStorage unavailable (private mode, quota) — persistence just won't stick */ }
+  }
+  var savedFilterState = loadFilterState();
+  function savedHiddenSet(field, fallback, validKeys) {
+    var saved = savedFilterState && Array.isArray(savedFilterState[field]) ? savedFilterState[field] : null;
+    // Guard against a saved state naming a key that no longer exists (e.g.
+    // a status/decision/source removed since it was last written) - same
+    // self-healing guard applied to saved column state.
+    return new Set(saved ? saved.filter(function (k) { return validKeys.indexOf(k) !== -1; }) : fallback);
+  }
+
+  // ── Status filter — exact multi-select, annotated with live counts
+  // (not bar-shaped like the read-only funnel below - a filter needs exact
+  // per-stage counts, which don't narrow monotonically, so trying to make
+  // it look like a funnel was actively misleading).
+  var statusHidden = savedHiddenSet('statusHidden', [], Object.keys(STATUS_META));
+  function renderStatusPopover() {
+    var list = $('statusList');
+    list.innerHTML = '';
+    var counts = {};
+    Object.keys(STATUS_META).forEach(function (key) { counts[key] = 0; });
+    Object.keys(COMPANIES).forEach(function (id) {
+      var c = COMPANIES[id];
+      if (c.archived) return;
+      if (counts[c.status] !== undefined) counts[c.status]++;
+    });
+    Object.keys(STATUS_META).forEach(function (key) {
+      var li = document.createElement('li');
+      li.className = 'col-item';
+      var label = document.createElement('label');
+      label.className = 'col-checkbox';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !statusHidden.has(key);
+      cb.addEventListener('change', function () {
+        if (cb.checked) statusHidden.delete(key); else statusHidden.add(key);
+        updateStatusFilterBtn();
+        applyFilters();
+        saveFilterState();
+      });
+      var span = document.createElement('span');
+      span.className = 'col-checkbox-label';
+      span.textContent = STATUS_META[key].label;
+      var count = document.createElement('span');
+      count.className = 'col-checkbox-count';
+      count.textContent = counts[key] || 0;
+      label.appendChild(cb);
+      label.appendChild(span);
+      label.appendChild(count);
+      li.appendChild(label);
+      list.appendChild(li);
+    });
+  }
+  function updateStatusFilterBtn() {
+    $('statusFilterBtn').classList.toggle('active', statusHidden.size > 0);
+  }
+  var statusFilterBtn = $('statusFilterBtn'), statusPopover = $('statusPopover');
+  statusFilterBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (statusPopover.hidden) renderStatusPopover();
+    statusPopover.hidden = !statusPopover.hidden;
+  });
+  document.addEventListener('click', function (e) {
+    if (!statusPopover.hidden && !statusPopover.contains(e.target) && e.target !== statusFilterBtn) statusPopover.hidden = true;
+  });
+
+  // ── Your call filter — defaults to hiding "Not a fit" so those don't
+  // clutter the list, but any of these can be shown/hidden from the popover.
+  var decisionHidden = savedHiddenSet('decisionHidden', ['notfit'], Object.keys(DECISION_META));
+  function renderDecisionPopover() {
+    var list = $('decisionList');
+    list.innerHTML = '';
+    Object.keys(DECISION_META).forEach(function (key) {
+      var li = document.createElement('li');
+      li.className = 'col-item';
+      var label = document.createElement('label');
+      label.className = 'col-checkbox';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !decisionHidden.has(key);
+      cb.addEventListener('change', function () {
+        if (cb.checked) decisionHidden.delete(key); else decisionHidden.add(key);
+        updateDecisionFilterBtn();
+        applyFilters();
+        saveFilterState();
+      });
+      var span = document.createElement('span');
+      span.textContent = DECISION_META[key].label;
+      label.appendChild(cb); label.appendChild(span);
+      li.appendChild(label);
+      list.appendChild(li);
+    });
+  }
+  function updateDecisionFilterBtn() {
+    $('decisionFilterBtn').classList.toggle('active', decisionHidden.size > 0);
+  }
+  var decisionFilterBtn = $('decisionFilterBtn'), decisionPopover = $('decisionPopover');
+  decisionFilterBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    decisionPopover.hidden = !decisionPopover.hidden;
+  });
+  document.addEventListener('click', function (e) {
+    if (!decisionPopover.hidden && !decisionPopover.contains(e.target) && e.target !== decisionFilterBtn) decisionPopover.hidden = true;
+  });
+
+  // ── Source filter — job posting vs AI/funding fetch vs manual/import
+  var sourceHidden = savedHiddenSet('sourceHidden', [], Object.keys(SOURCE_META));
+  function renderSourcePopover() {
+    var list = $('sourceList');
+    list.innerHTML = '';
+    var counts = {};
+    Object.keys(SOURCE_META).forEach(function (key) { counts[key] = 0; });
+    Object.keys(COMPANIES).forEach(function (id) {
+      var c = COMPANIES[id];
+      if (c.archived) return;
+      counts[sourceCategoryOf(c)]++;
+    });
+    Object.keys(SOURCE_META).forEach(function (key) {
+      var li = document.createElement('li');
+      li.className = 'col-item';
+      var label = document.createElement('label');
+      label.className = 'col-checkbox';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !sourceHidden.has(key);
+      cb.addEventListener('change', function () {
+        if (cb.checked) sourceHidden.delete(key); else sourceHidden.add(key);
+        updateSourceFilterBtn();
+        applyFilters();
+        saveFilterState();
+      });
+      var span = document.createElement('span');
+      span.className = 'col-checkbox-label';
+      span.textContent = SOURCE_META[key].label;
+      var count = document.createElement('span');
+      count.className = 'col-checkbox-count';
+      count.textContent = counts[key] || 0;
+      label.appendChild(cb);
+      label.appendChild(span);
+      label.appendChild(count);
+      li.appendChild(label);
+      list.appendChild(li);
+    });
+  }
+  function updateSourceFilterBtn() {
+    $('sourceFilterBtn').classList.toggle('active', sourceHidden.size > 0);
+  }
+  var sourceFilterBtn = $('sourceFilterBtn'), sourcePopover = $('sourcePopover');
+  sourceFilterBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (sourcePopover.hidden) renderSourcePopover();
+    sourcePopover.hidden = !sourcePopover.hidden;
+  });
+  document.addEventListener('click', function (e) {
+    if (!sourcePopover.hidden && !sourcePopover.contains(e.target) && e.target !== sourceFilterBtn) sourcePopover.hidden = true;
+  });
+
+  // ── Notifications ───────────────────────────────────────
+  function renderNotifications() {
+    var badge = $('notifBadge');
+    if (unreadNotifications > 0) {
+      badge.hidden = false;
+      badge.textContent = unreadNotifications > 9 ? '9+' : String(unreadNotifications);
+    } else {
+      badge.hidden = true;
+    }
+    var list = $('notifList');
+    if (notifications.length === 0) {
+      list.innerHTML = '<li class="notif-empty">No notifications yet — Fetch, Enrich, and reply checks will show up here.</li>';
+      return;
+    }
+    list.innerHTML = notifications.map(function (n) {
+      var levelCls = (n.level === 'success' || n.level === 'warning') ? ' level-' + n.level : '';
+      return '<li class="notif-item' + (n.unread ? ' unread' : '') + '">' +
+        '<span class="notif-icon' + levelCls + '">' + n.icon + '</span>' +
+        '<span class="notif-body"><span class="notif-text">' + n.text + '</span><span class="notif-time">' + n.time + '</span></span>' +
+        '</li>';
+    }).join('');
+  }
+  var notifBtn = $('notifBtn'), notifPopover = $('notifPopover');
+  notifBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    notifPopover.hidden = !notifPopover.hidden;
+    if (!notifPopover.hidden && unreadNotifications > 0) {
+      notifications.forEach(function (n) { n.unread = false; });
+      unreadNotifications = 0;
+      renderNotifications();
+      apiFetch('/api/notifications/mark-read', { method: 'POST' }).catch(function () {});
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (!notifPopover.hidden && !notifPopover.contains(e.target) && e.target !== notifBtn) notifPopover.hidden = true;
+  });
+
+  // ── Pipeline funnel — read-only glance, not a filter. Cumulative
+  // ("reached at least this stage") so it actually narrows like a real
+  // funnel; a filter needs exact per-stage counts instead, which don't
+  // narrow monotonically - see the Status filter above for that.
+  function renderPipelineFunnel() {
+    var body = $('pipelineFunnelBody');
+    var counts = {};
+    STAGE_ORDER.forEach(function (s) { counts[s] = 0; });
+    var rejectedCount = 0;
+    Object.keys(COMPANIES).forEach(function (id) {
+      var c = COMPANIES[id];
+      if (c.archived) return;
+      if (c.status === 'rejected') { rejectedCount++; return; }
+      var idx = STAGE_ORDER.indexOf(c.status);
+      if (idx === -1) return;
+      for (var i = 0; i <= idx; i++) counts[STAGE_ORDER[i]]++;
+    });
+    var total = counts[STAGE_ORDER[0]] || 0;
+    var prev = null;
+    var rowsHtml = STAGE_ORDER.map(function (stage) {
+      var meta = STATUS_META[stage];
+      var count = counts[stage];
+      var pctOfTotal = total ? Math.round(count / total * 100) : 0;
+      var pctOfPrevHtml = prev !== null
+        ? '<span class="funnel-row-pct">' + (prev ? Math.round(count / prev * 100) : 0) + '%</span> '
+        : '';
+      prev = count;
+      return '<div class="funnel-item">' +
+        '<span class="funnel-row-body">' +
+          '<span class="funnel-row-top"><span class="funnel-row-name">' + escapeHtml(meta.label) + '</span>' +
+            '<span class="funnel-row-count">' + pctOfPrevHtml + count + '</span></span>' +
+          '<span class="funnel-bar-wrap"><span class="funnel-bar" style="width:' + pctOfTotal + '%;background:var(--' + meta.cls + ')"></span></span>' +
+        '</span>' +
+      '</div>';
+    }).join('');
+    body.innerHTML = '<div class="funnel-rows">' + rowsHtml + '</div>' +
+      '<p class="funnel-footnote">' + rejectedCount + ' rejected along the way (not counted above)</p>';
+  }
+  var pipelineFunnelBtn = $('pipelineFunnelBtn'), pipelineFunnelPopover = $('pipelineFunnelPopover');
+  pipelineFunnelBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (pipelineFunnelPopover.hidden) renderPipelineFunnel();
+    pipelineFunnelPopover.hidden = !pipelineFunnelPopover.hidden;
+  });
+  document.addEventListener('click', function (e) {
+    if (!pipelineFunnelPopover.hidden && !pipelineFunnelPopover.contains(e.target) && e.target !== pipelineFunnelBtn) pipelineFunnelPopover.hidden = true;
+  });
+
+  // ── Saved searches ──────────────────────────────────────
+  function updateCriteriaLine() {
+    var s = SEARCHES[activeSearchId];
+    $('activeSearchLabel').textContent = s.name;
+    var el = $('critText');
+    el.textContent = s.criteriaText;
+    el.title = s.criteriaText;
+  }
+  function updateFetchBtnState() {
+    var label = $('fetchBtn').querySelector('.btn-label');
+    var s = SEARCHES[activeSearchId];
+    label.textContent = s && s.hasFetched ? 'Fetch again' : 'Fetch companies';
+  }
+  function renderSearchPopover() {
+    var list = $('searchList');
+    list.innerHTML = '';
+    Object.keys(SEARCHES).forEach(function (id) {
+      var s = SEARCHES[id];
+      var li = document.createElement('li');
+      li.className = 'search-item';
+      var main = document.createElement('div');
+      main.className = 'search-item-main';
+      main.innerHTML = '<div class="search-item-name">' + escapeHtml(s.name) + (id === activeSearchId ? ' <span class="active-badge">Active</span>' : '') + '</div>' +
+        '<div class="search-item-criteria" title="' + escapeHtml(s.criteriaText) + '">' + escapeHtml(s.criteriaText) + '</div>';
+      main.addEventListener('click', function () { selectSearch(id); });
+      var editBtn = document.createElement('button');
+      editBtn.type = 'button'; editBtn.className = 'order-btn'; editBtn.textContent = '✎';
+      editBtn.setAttribute('aria-label', 'Edit ' + s.name);
+      editBtn.addEventListener('click', function (e) { e.stopPropagation(); editSearch(id); });
+      li.appendChild(main);
+      li.appendChild(editBtn);
+      list.appendChild(li);
+    });
+  }
+  function selectSearch(id) {
+    activeSearchId = id;
+    renderSearchPopover();
+    updateCriteriaLine();
+    updateFetchBtnState();
+    searchPopover.hidden = true;
+  }
+  function editSearch(id) { openSearchForm('edit', id); }
+  $('newSearchBtn').addEventListener('click', function () { openSearchForm('new'); });
+
+  // ── Export all (CSV) ────────────────────────────────────
+  function csvField(value) {
+    var s = value === null || value === undefined ? '' : String(value);
+    if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  $('exportAllBtn').addEventListener('click', function () {
+    var headers = [
+      'Company', 'Description', 'Funding Stage', 'Funding Amount', 'Funding Date',
+      'Location', 'Status', 'Your Call', 'Last Touch', 'Date Added', 'Source',
+      'Website', 'Contacts', 'Notes', 'Archived',
+    ];
+    var rows = currentOrderIds.map(function (id) {
+      var c = COMPANIES[id];
+      var contacts = c.contacts.map(function (ct) {
+        return ct.name + (ct.email ? ' <' + ct.email + '>' : '');
+      }).join('; ');
+      return [
+        c.name, c.sub, c.funding, c.fundingAmount, c.fundingDate,
+        c.location, (STATUS_META[c.status] || {}).label || c.status,
+        (DECISION_META[c.decision] || {}).label || c.decision,
+        c.lastTouch, c.dateAdded, c.source, c.website, contacts, c.notes,
+        c.archived ? 'Yes' : 'No',
+      ];
+    });
+    if (rows.length === 0) { toast('No companies to export yet'); return; }
+    var csv = [headers].concat(rows).map(function (row) {
+      return row.map(csvField).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'shortlist-export-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    searchPopover.hidden = true;
+    toast('Exported ' + rows.length + ' compan' + (rows.length === 1 ? 'y' : 'ies') + ' to CSV');
+  });
+
+  // ── Search form modal (new + edit share one form) ────────
+  var searchFormModal = $('searchFormModal');
+  var searchFormMode = 'new';
+  var searchFormEditId = null;
+
+  function openSearchForm(mode, id) {
+    searchFormMode = mode;
+    searchFormEditId = id || null;
+    if (mode === 'edit') {
+      var s = SEARCHES[id];
+      $('searchFormTitle').textContent = 'Edit search';
+      $('searchFormName').value = s.name;
+      $('searchFormCriteria').value = s.criteriaText;
+      $('searchFormGoal').value = s.goalText || '';
+    } else {
+      $('searchFormTitle').textContent = 'New search';
+      $('searchFormName').value = '';
+      $('searchFormCriteria').value = (appSettings && appSettings.defaultCriteriaText) || '';
+      $('searchFormGoal').value = '';
+    }
+    if (!searchPopover.hidden) searchPopover.hidden = true;
+    searchFormModal.hidden = false;
+    $('searchFormName').focus();
+  }
+  function closeSearchForm() { searchFormModal.hidden = true; }
+
+  $('saveSearchForm').addEventListener('click', function () {
+    var name = $('searchFormName').value.trim();
+    var criteria = $('searchFormCriteria').value.trim();
+    var goal = $('searchFormGoal').value.trim();
+    if (!name) { toast('Give the search a name'); $('searchFormName').focus(); return; }
+    var body = JSON.stringify({ name: name, criteriaText: criteria, goalText: goal });
+    var request = searchFormMode === 'edit'
+      ? apiFetch('/api/searches/' + searchFormEditId, { method: 'PATCH', body: body })
+      : apiFetch('/api/searches', { method: 'POST', body: body });
+    request.then(function (search) {
+      SEARCHES[search.id] = search;
+      if (searchFormMode === 'new') {
+        selectSearch(search.id);
+        toast('Created "' + name + '" — click Fetch companies to run it');
+      } else {
+        renderSearchPopover();
+        if (search.id === activeSearchId) updateCriteriaLine();
+        toast('Updated "' + name + '"');
+      }
+      closeSearchForm();
+    }).catch(function (e) { toast('Could not save: ' + e.message); });
+  });
+  $('cancelSearchForm').addEventListener('click', closeSearchForm);
+  $('closeSearchFormModal').addEventListener('click', closeSearchForm);
+  searchFormModal.addEventListener('click', function (e) { if (e.target === searchFormModal) closeSearchForm(); });
+  $('editCriteriaLink').addEventListener('click', function (e) { e.preventDefault(); editSearch(activeSearchId); });
+
+  var searchSetBtn = $('searchSetBtn'), searchPopover = $('searchPopover');
+  searchSetBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    searchPopover.hidden = !searchPopover.hidden;
+  });
+  document.addEventListener('click', function (e) {
+    if (!searchPopover.hidden && !searchPopover.contains(e.target) && e.target !== searchSetBtn) searchPopover.hidden = true;
+  });
+
+  var criteriaBtn = $('criteriaBtn'), criteriaPopover = $('criteriaPopover');
+  criteriaBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    criteriaPopover.hidden = !criteriaPopover.hidden;
+  });
+  document.addEventListener('click', function (e) {
+    if (!criteriaPopover.hidden && !criteriaPopover.contains(e.target) && e.target !== criteriaBtn) criteriaPopover.hidden = true;
+  });
+
+  // ── Manual add company ──────────────────────────────────
+  $('addCompanyBtn').addEventListener('click', function () {
+    addPopover.hidden = true;
+    var name = window.prompt('Company name?');
+    if (!name) return;
+    var sub = window.prompt('One-line description?', '') || '';
+    var funding = window.prompt('Funding stage?', 'Seed · 2026') || 'Seed · 2026';
+    var location = window.prompt('Location?', 'Remote') || 'Remote';
+    apiFetch('/api/companies', { method: 'POST', body: JSON.stringify({ name: name, sub: sub, funding: funding, location: location }) })
+      .then(function (company) {
+        upsertCompany(company);
+        toast('Added ' + name);
+        renderTable();
+        selectCompany(company.id);
+      })
+      .catch(function (e) {
+        toast(e.message);
+        // The duplicate is very often just hidden by the current filters,
+        // not actually missing - open it directly instead of leaving the
+        // user to hunt for a row they can't see.
+        if (e.companyId != null && COMPANIES[e.companyId]) selectCompany(e.companyId);
+      });
+  });
+
+  // ── Import from sheet ────────────────────────────────────
+  var IMPORT_FIELDS = [
+    { key: 'ignore', label: 'Ignore this column' },
+    { key: 'name', label: 'Company name' },
+    { key: 'funding', label: 'Latest funding (stage)' },
+    { key: 'fundingAmount', label: 'Funding amount' },
+    { key: 'fundingDate', label: 'Funding date' },
+    { key: 'location', label: 'Location' },
+    { key: 'status', label: 'Status' },
+    { key: 'website', label: 'Website' },
+    { key: 'notes', label: 'Notes' },
+    { key: 'contactName', label: 'Contact name' },
+    { key: 'contactEmail', label: 'Contact email' }
+  ];
+  var importHeaders = [];
+  var importRows = [];
+  var importMappingState = [];
+
+  function guessField(header) {
+    var h = header.toLowerCase();
+    if (/email/.test(h)) return 'contactEmail';
+    if (/contact|founder/.test(h)) return 'contactName';
+    if (/company|^name$/.test(h)) return 'name';
+    if (/amount|raised|valuation|\$|size/.test(h)) return 'fundingAmount';
+    if (/date/.test(h)) return 'fundingDate';
+    if (/fund|round|stage/.test(h)) return 'funding';
+    if (/status/.test(h)) return 'status';
+    if (/location|city|remote/.test(h)) return 'location';
+    if (/website|url|domain/.test(h)) return 'website';
+    if (/note/.test(h)) return 'notes';
+    return 'ignore';
+  }
+
+  function parseDelimited(text) {
+    // Quote-aware: handles fields containing the delimiter or embedded
+    // newlines when wrapped in "double quotes", and "" as an escaped quote —
+    // a plain .split(',') breaks the moment a real spreadsheet export has a
+    // quoted field like "Rs 15 Cr (~$1.8M), led by XYZ".
+    var firstLine = text.split(/\r?\n/, 1)[0] || '';
+    var delim = firstLine.indexOf('\t') !== -1 ? '\t' : ',';
+
+    var rows = [];
+    var row = [];
+    var field = '';
+    var inQuotes = false;
+    var i = 0, len = text.length;
+
+    while (i < len) {
+      var ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+          inQuotes = false; i++; continue;
+        }
+        field += ch; i++; continue;
+      }
+      if (ch === '"') { inQuotes = true; i++; continue; }
+      if (ch === delim) { row.push(field); field = ''; i++; continue; }
+      if (ch === '\r') { i++; continue; }
+      if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+      field += ch; i++;
+    }
+    if (field !== '' || row.length > 0) { row.push(field); rows.push(row); }
+
+    rows = rows
+      .map(function (r) { return r.map(function (v) { return v.trim(); }); })
+      .filter(function (r) { return r.some(function (v) { return v !== ''; }); });
+
+    if (rows.length === 0) return { headers: [], rows: [] };
+    return { headers: rows[0], rows: rows.slice(1) };
+  }
+
+  function guessStatusKey(raw) {
+    var v = (raw || '').toLowerCase();
+    if (/replied/.test(v)) return 'replied';
+    if (/interview/.test(v)) return 'interview';
+    if (/offer/.test(v)) return 'offer';
+    if (/reject|pass|no\b/.test(v)) return 'rejected';
+    if (/contact/.test(v)) return 'contacted';
+    if (/research/.test(v)) return 'researching';
+    return 'added';
+  }
+
+  function existingCompanyNames() {
+    return currentOrderIds.map(function (id) { return COMPANIES[id].name.toLowerCase().trim(); });
+  }
+
+  function renderImportMapping() {
+    var wrap = $('importMapping');
+    wrap.innerHTML = '';
+    importMappingState = importHeaders.map(guessField);
+    importHeaders.forEach(function (h, idx) {
+      var row = document.createElement('div');
+      row.className = 'import-mapping-row';
+      var from = document.createElement('span');
+      from.className = 'col-from';
+      from.textContent = h || '(column ' + (idx + 1) + ')';
+      var arrow = document.createElement('span');
+      arrow.className = 'col-arrow';
+      arrow.textContent = '→';
+      var select = document.createElement('select');
+      IMPORT_FIELDS.forEach(function (f) {
+        var opt = document.createElement('option');
+        opt.value = f.key; opt.textContent = f.label;
+        if (f.key === importMappingState[idx]) opt.selected = true;
+        select.appendChild(opt);
+      });
+      select.addEventListener('change', function () {
+        importMappingState[idx] = select.value;
+        renderImportPreview();
+      });
+      row.appendChild(from); row.appendChild(arrow); row.appendChild(select);
+      wrap.appendChild(row);
+    });
+  }
+
+  function renderImportPreview() {
+    var nameColIdx = importMappingState.indexOf('name');
+    var existing = existingCompanyNames();
+    var table = $('importPreviewTable');
+    var headHtml = '<thead><tr><th>Row</th>' + IMPORT_FIELDS.filter(function (f) { return f.key !== 'ignore' && importMappingState.indexOf(f.key) !== -1; }).map(function (f) { return '<th>' + f.label + '</th>'; }).join('') + '</tr></thead>';
+    var usedFields = IMPORT_FIELDS.filter(function (f) { return f.key !== 'ignore' && importMappingState.indexOf(f.key) !== -1; });
+    var dupeCount = 0;
+    var bodyRows = importRows.slice(0, 8).map(function (row, rIdx) {
+      var name = nameColIdx !== -1 ? row[nameColIdx] : '';
+      var isDupe = name && existing.indexOf(name.toLowerCase().trim()) !== -1;
+      if (isDupe) dupeCount++;
+      var cells = usedFields.map(function (f) {
+        var colIdx = importMappingState.indexOf(f.key);
+        return '<td>' + escapeHtml(colIdx !== -1 ? (row[colIdx] || '') : '') + '</td>';
+      }).join('');
+      return '<tr class="' + (isDupe ? 'dupe' : '') + '"><td>' + (isDupe ? '<span class="dupe-badge">Duplicate — skip</span>' : (rIdx + 1)) + '</td>' + cells + '</tr>';
+    }).join('');
+    table.innerHTML = headHtml + '<tbody>' + bodyRows + '</tbody>';
+
+    var totalDupes = importRows.filter(function (row) {
+      var name = nameColIdx !== -1 ? row[nameColIdx] : '';
+      return name && existing.indexOf(name.toLowerCase().trim()) !== -1;
+    }).length;
+    var newCount = importRows.length - totalDupes;
+    $('importSummary').textContent = importRows.length > 8
+      ? 'Showing first 8 of ' + importRows.length + ' rows — ' + newCount + ' new, ' + totalDupes + ' duplicates will be skipped.'
+      : newCount + ' new companies will be imported' + (totalDupes ? ', ' + totalDupes + ' duplicates skipped.' : '.');
+
+    var confirmBtn = $('confirmImportBtn');
+    confirmBtn.hidden = nameColIdx === -1 || newCount === 0;
+    confirmBtn.textContent = 'Import ' + newCount + ' compan' + (newCount === 1 ? 'y' : 'ies');
+  }
+
+  $('previewImportBtn').addEventListener('click', function () {
+    var parsed = parseDelimited($('importText').value);
+    if (parsed.headers.length === 0) { toast('Paste or upload rows first'); return; }
+    importHeaders = parsed.headers;
+    importRows = parsed.rows;
+    $('importStep2').hidden = false;
+    $('importStep3').hidden = false;
+    renderImportMapping();
+    renderImportPreview();
+  });
+
+  $('importFile').addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    $('importFileName').textContent = file.name;
+    var reader = new FileReader();
+    reader.onload = function (evt) { $('importText').value = evt.target.result; };
+    reader.readAsText(file);
+  });
+
+  $('confirmImportBtn').addEventListener('click', function () {
+    var nameColIdx = importMappingState.indexOf('name');
+    if (nameColIdx === -1) return;
+    var existing = existingCompanyNames();
+    var rows = [];
+    importRows.forEach(function (row) {
+      var name = row[nameColIdx];
+      if (!name || existing.indexOf(name.toLowerCase().trim()) !== -1) return;
+      var get = function (key) {
+        var idx = importMappingState.indexOf(key);
+        return idx !== -1 ? (row[idx] || '') : '';
+      };
+      rows.push({
+        name: name, funding: get('funding') || '—',
+        fundingAmount: get('fundingAmount'), fundingDate: get('fundingDate'),
+        location: get('location') || '—',
+        status: guessStatusKey(get('status')), notes: get('notes'), website: get('website'),
+        contactName: get('contactName'), contactEmail: get('contactEmail'),
+      });
+      existing.push(name.toLowerCase().trim());
+    });
+    if (rows.length === 0) { closeImportModal(); resetImportModal(); return; }
+    apiFetch('/api/companies/import', { method: 'POST', body: JSON.stringify({ rows: rows }) })
+      .then(function (data) {
+        data.companies.forEach(function (c) { upsertCompany(c); });
+        toast('Imported ' + data.added + ' compan' + (data.added === 1 ? 'y' : 'ies'));
+        return refreshNotifications();
+      })
+      .then(function () { renderTable(); })
+      .catch(function (e) { toast('Import failed: ' + e.message); })
+      .finally(function () { closeImportModal(); resetImportModal(); });
+  });
+
+  function resetImportModal() {
+    $('importText').value = '';
+    $('importFileName').textContent = 'or paste above';
+    $('importFile').value = '';
+    $('importStep2').hidden = true;
+    $('importStep3').hidden = true;
+    $('confirmImportBtn').hidden = true;
+  }
+
+  var importModal = $('importModal');
+  function openImportModal() { importModal.hidden = false; }
+  function closeImportModal() { importModal.hidden = true; }
+  $('importBtn').addEventListener('click', function () { addPopover.hidden = true; openImportModal(); });
+  $('closeImportModal').addEventListener('click', function () { closeImportModal(); resetImportModal(); });
+  $('cancelImport').addEventListener('click', function () { closeImportModal(); resetImportModal(); });
+  importModal.addEventListener('click', function (e) { if (e.target === importModal) { closeImportModal(); resetImportModal(); } });
+
+  // ── Log modal ────────────────────────────────────────────
+  function showLog(log) {
+    if (!log) return;
+    $('logMeta').innerHTML =
+      '<span class="tag">' + escapeHtml(log.type) + '</span>' +
+      '<span class="tag">' + escapeHtml(log.target) + '</span>' +
+      '<span class="tag">' + escapeHtml(log.model) + '</span>' +
+      '<span class="tag">' + (log.durationMs / 1000).toFixed(1) + 's</span>' +
+      '<span class="tag">' + log.tokensIn + ' in / ' + log.tokensOut + ' out tok</span>' +
+      '<span class="log-status ' + log.status + '">' + log.status + '</span>';
+    $('logContent').textContent =
+      'Run: ' + log.id + '\n' +
+      'Timestamp: ' + log.timestamp + '\n\n' +
+      'PROMPT\n------\n' + log.prompt + '\n\n' +
+      'THINKING\n--------\n' + log.thinking + '\n\n' +
+      'RESULT\n------\n' + log.result;
+    $('logModal').hidden = false;
+  }
+  function closeLogModal() { $('logModal').hidden = true; }
+  $('closeLogModal').addEventListener('click', closeLogModal);
+  $('closeLogModalFoot').addEventListener('click', closeLogModal);
+  $('logModal').addEventListener('click', function (e) { if (e.target === $('logModal')) closeLogModal(); });
+  $('copyLogBtn').addEventListener('click', function () {
+    navigator.clipboard.writeText($('logContent').textContent)
+      .then(function () { toast('Copied log to clipboard'); })
+      .catch(function () { toast('Could not copy — clipboard access blocked'); });
+  });
+
+  // ── Logs (all runs) ──────────────────────────────────────
+  function renderRunsTable(runs) {
+    var table = $('runsTable');
+    if (runs.length === 0) {
+      table.innerHTML = '<tbody><tr><td style="padding:16px;color:var(--ink-faint);">No LLM calls yet — Fetch, Enrich, Regenerate, or Check replies to see logs here.</td></tr></tbody>';
+      return;
+    }
+    var head = '<thead><tr><th>Time</th><th>Type</th><th>Target</th><th>Model</th><th>Tokens</th><th>Duration</th><th>Status</th><th></th></tr></thead>';
+    var body = runs.map(function (run, idx) {
+      return '<tr>' +
+        '<td>' + escapeHtml(run.timestamp) + '</td>' +
+        '<td><span class="runs-type-tag">' + escapeHtml(run.type) + '</span></td>' +
+        '<td>' + escapeHtml(run.target) + '</td>' +
+        '<td>' + escapeHtml(run.model) + '</td>' +
+        '<td>' + run.tokensIn + ' / ' + run.tokensOut + '</td>' +
+        '<td>' + (run.durationMs / 1000).toFixed(1) + 's</td>' +
+        '<td><span class="log-status ' + run.status + '">' + run.status + '</span></td>' +
+        '<td><button class="runs-view-btn" type="button" data-run-idx="' + idx + '">View</button></td>' +
+        '</tr>';
+    }).join('');
+    table.innerHTML = head + '<tbody>' + body + '</tbody>';
+    Array.prototype.forEach.call(table.querySelectorAll('.runs-view-btn'), function (btn) {
+      btn.addEventListener('click', function () { showLog(runs[Number(btn.dataset.runIdx)]); });
+    });
+  }
+  var runsModal = $('runsModal');
+  function openRunsModal(runs, scopeName) {
+    renderRunsTable(runs);
+    $('runsModalTitle').textContent = scopeName ? 'LLM call logs — ' + scopeName : 'LLM call logs';
+    $('runsModalScope').textContent = scopeName
+      ? 'Every Fetch, Enrich, Regenerate, and Check replies call made for ' + scopeName + ' — newest first.'
+      : 'Every Fetch, Enrich, Regenerate, and Check replies call the app makes to Claude, in order — newest first.';
+    runsModal.hidden = false;
+  }
+  function closeRunsModal() { runsModal.hidden = true; }
+  $('logsBtn').addEventListener('click', function () {
+    apiFetch('/api/runs').then(function (runs) { openRunsModal(runs); })
+      .catch(function (e) { toast('Could not load logs: ' + e.message); });
+  });
+  $('closeRunsModal').addEventListener('click', closeRunsModal);
+  $('closeRunsModalFoot').addEventListener('click', closeRunsModal);
+  runsModal.addEventListener('click', function (e) { if (e.target === runsModal) closeRunsModal(); });
+
+  // ── Drawer ──────────────────────────────────────────────
+  function selectCompany(id) {
+    selectedId = id;
+    document.querySelectorAll('#boardBody tr').forEach(function (r) { r.classList.toggle('selected', r.dataset.id === id); });
+    renderDrawer();
+    openDrawer();
+  }
+
+  function openDrawer() { drawerIsOpen = true; $('drawerOverlay').classList.add('open'); }
+  function closeDrawer() {
+    drawerIsOpen = false;
+    $('drawerOverlay').classList.remove('open');
+    document.querySelectorAll('#boardBody tr.selected').forEach(function (r) { r.classList.remove('selected'); });
+  }
+
+  function renderStepper(status) {
+    var steps = [['added', 'Added'], ['researching', 'Research'], ['contacted', 'Contact'], ['replied', 'Replied'], ['interview', 'Interview'], ['offer', 'Offer']];
+    var idx = status === 'rejected' ? -1 : STAGE_ORDER.indexOf(status);
+    $('stepper').innerHTML = steps.map(function (s, i) {
+      var cls = 'step';
+      if (status !== 'rejected') {
+        if (i < idx) cls += ' done';
+        else if (i === idx) cls += ' current';
+      }
+      return '<div class="' + cls + '"><div class="bar"></div><div class="node"></div><div class="label">' + s[1] + '</div></div>';
+    }).join('');
+    $('rejectedNote').style.display = status === 'rejected' ? 'block' : 'none';
+  }
+
+  function activeContactOf(c) {
+    return c.contacts.filter(function (ct) { return ct.id === c.activeContact; })[0];
+  }
+
+  function renderDraft(c) {
+    // Email — one shared draft per company, addressed to everyone tracked
+    // there, not a separate draft per contact.
+    if (c.contacts.length === 0) {
+      $('draftEmptyState').hidden = false;
+      $('draftCard').style.display = 'none';
+      $('versionLabel').textContent = 'v0 of 0';
+      $('prevVersionBtn').disabled = true;
+      $('nextVersionBtn').disabled = true;
+    } else {
+      $('draftEmptyState').hidden = true;
+      $('draftCard').style.display = '';
+      var recipientEmails = c.contacts.map(function (ct) { return ct.email; }).filter(Boolean);
+      if (recipientEmails.length === 0) {
+        $('draftTo').textContent = 'To: (no emails yet — add one on a contact)';
+      } else {
+        var recipientList = recipientEmails.join(', ');
+        $('draftTo').innerHTML = '<span class="draft-to-text">To: ' + escapeHtml(recipientList) + '</span>' +
+          '<button class="copy-btn" type="button" data-copy="' + escapeHtml(recipientList) + '" data-copy-label="Emails copied" title="Copy all emails" aria-label="Copy all recipient emails">' + COPY_ICON + '</button>';
+      }
+      var d = c.draft;
+      $('draftSubject').textContent = d.subject;
+      $('draftBody').innerHTML = linkify(d.versions[d.currentVersion - 1]);
+      $('versionLabel').textContent = 'v' + d.currentVersion + ' of ' + d.versions.length;
+      $('prevVersionBtn').disabled = d.currentVersion <= 1;
+      $('nextVersionBtn').disabled = d.currentVersion >= d.versions.length;
+
+      // regenerateInProgress comes from the server and survives a page
+      // reload (the ephemeral Set doesn't). hasLiveTicker means THIS tab
+      // started the request and withElapsedLabel is already updating the
+      // label - only fall back to a static label when there's no ticker
+      // to drive it (i.e. we just reloaded onto an already-running call).
+      var hasLiveTicker = regeneratingIds.has(String(c.id));
+      var isRegenerating = hasLiveTicker || c.regenerateInProgress;
+      $('regenerateBtn').disabled = isRegenerating;
+      if (!isRegenerating) $('regenerateBtn').textContent = 'Regenerate';
+      else if (!hasLiveTicker) $('regenerateBtn').textContent = 'Regenerating…';
+    }
+
+    // LinkedIn — still one message per contact (LinkedIn is inherently
+    // 1:1), so this still depends on which contact is selected. Messages
+    // are opt-in (generated on demand via the sparkle button), not drafted
+    // automatically during Enrich.
+    var ac = activeContactOf(c);
+    var generateBtn = $('generateLinkedinBtn');
+    if (!ac) {
+      $('linkedinEmptyState').hidden = false;
+      $('linkedinCard').style.display = 'none';
+      generateBtn.disabled = true;
+      generateBtn.classList.remove('spinning');
+    } else {
+      $('linkedinEmptyState').hidden = true;
+      $('linkedinCard').style.display = '';
+      var isGenerating = generatingLinkedinIds.has(String(ac.id)) || ac.linkedinGenerateInProgress;
+      generateBtn.disabled = isGenerating;
+      generateBtn.classList.toggle('spinning', isGenerating);
+      if (!isGenerating) {
+        generateBtn.title = ac.linkedinBody ? 'Regenerate LinkedIn message' : 'Generate LinkedIn message';
+      } else {
+        generateBtn.title = 'Generating…';
+      }
+      $('linkedinBody').innerHTML = ac.linkedinBody
+        ? linkify(ac.linkedinBody)
+        : '<span class="empty-note">No message yet — click the sparkle above to generate one.</span>';
+    }
+  }
+
+  function renderContacts(c) {
+    var list = $('contactList');
+    list.innerHTML = '';
+    if (c.contacts.length === 0) {
+      list.innerHTML = '<p class="empty-state">No contacts yet — click Enrich to find founders and their emails.</p>';
+      return;
+    }
+    c.contacts.forEach(function (ct) {
+      var item = document.createElement('div');
+      item.className = 'contact-item' + (ct.id === c.activeContact ? ' active' : '');
+      item.dataset.contact = ct.id;
+      var linkedinIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.6c0-1.34-.02-3.06-1.87-3.06-1.87 0-2.16 1.46-2.16 2.96V21H9z"/></svg>';
+      var linkedinLink = /^https?:\/\//i.test(ct.linkedinUrl)
+        ? '<a class="icon-link" href="' + escapeHtml(ct.linkedinUrl) + '" target="_blank" rel="noopener noreferrer" ' +
+          'title="Open LinkedIn profile" aria-label="Open ' + escapeHtml(ct.name) + '’s LinkedIn profile" onclick="event.stopPropagation()">' +
+          linkedinIcon + '</a>'
+        : '<span class="icon-link disabled" title="No LinkedIn profile found yet — try Enrich" ' +
+          'aria-label="No LinkedIn profile found for ' + escapeHtml(ct.name) + '">' + linkedinIcon + '</span>';
+      var editIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+      var checkIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>';
+      var xIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+      var candidates = ct.emailCandidates || [];
+      var qualifying = candidates.filter(function (e) { return e.confidencePercent >= 50; });
+      var patternNoteText = ct.patternNote;
+      var confidenceListHtml = '';
+      if (qualifying.length > 1) {
+        confidenceListHtml =
+          '<button class="confidence-toggle" type="button" aria-expanded="false">' +
+            qualifying.length + ' patterns ≥50% confidence ' +
+            '<svg class="chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>' +
+          '</button>' +
+          '<div class="confidence-list" hidden>' +
+            qualifying.map(function (e) {
+              return '<div class="confidence-row"><span>' + escapeHtml(e.email || e.pattern) + '</span><span>' + e.confidencePercent + '%</span></div>';
+            }).join('') +
+          '</div>';
+      } else if (candidates.length > 0) {
+        patternNoteText += ' · ' + candidates[0].confidencePercent + '% confidence';
+      }
+      var isVerifying = verifyingIds.has(String(ct.id));
+      var verifyBtnHtml = ct.email
+        ? '<button class="email-verify-btn' + (isVerifying ? ' spinning' : ' ' + verifyClass(ct.emailVerifyStatus)) + '" type="button" ' +
+          (isVerifying ? 'disabled ' : '') +
+          'title="' + escapeHtml(isVerifying ? 'Verifying…' : verifyTitle(ct.emailVerifyStatus, ct.emailVerifyDetail)) + '" ' +
+          'aria-label="Verify email for ' + escapeHtml(ct.name) + '">' + verifyIconHtml(isVerifying ? 'unchecked' : ct.emailVerifyStatus) + '</button>'
+        : '';
+      item.innerHTML =
+        '<div class="avatar">' + escapeHtml(ct.initials) + '</div>' +
+        '<div class="contact-body">' +
+          '<div class="contact-name">' + escapeHtml(ct.name) + ' <span class="drafting-tag">LinkedIn selected</span></div>' +
+          '<div class="contact-title">' + escapeHtml(ct.title) + '</div>' +
+          '<div class="contact-email">✉ <span class="contact-email-text">' + (escapeHtml(ct.email) || '(no email)') + '</span>' +
+            '<button class="copy-btn" type="button" data-copy="' + escapeHtml(ct.email) + '" data-copy-label="Email copied" title="Copy email" aria-label="Copy email for ' + escapeHtml(ct.name) + '">' + COPY_ICON + '</button>' +
+            verifyBtnHtml +
+            '<button class="email-edit-btn" type="button" title="Edit email" aria-label="Edit email for ' + escapeHtml(ct.name) + '">' + editIcon + '</button>' +
+            '<input class="email-edit-input" type="text" value="' + escapeHtml(ct.email) + '" hidden />' +
+            '<button class="email-save-btn" type="button" title="Save" aria-label="Save email" hidden>' + checkIcon + '</button>' +
+            '<button class="email-cancel-btn" type="button" title="Cancel" aria-label="Cancel edit" hidden>' + xIcon + '</button>' +
+          '</div>' +
+          '<div class="pattern-note">' + escapeHtml(patternNoteText) + '</div>' +
+          confidenceListHtml +
+        '</div>' +
+        linkedinLink;
+      var verifyBtn = item.querySelector('.email-verify-btn');
+      if (verifyBtn) {
+        verifyBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var id = String(ct.id);
+          if (verifyingIds.has(id)) return;
+          verifyingIds.add(id);
+          apiFetch('/api/contacts/' + id + '/verify-email', { method: 'POST' })
+            .then(function (company) {
+              COMPANIES[c.id] = company;
+              var updated = company.contacts.filter(function (x) { return x.id === ct.id; })[0];
+              if (updated) toast(updated.emailVerifyDetail || 'Verified');
+            })
+            .catch(function (err) { toast('Could not verify: ' + err.message); })
+            .finally(function () {
+              verifyingIds.delete(id);
+              renderDrawer();
+            });
+        });
+      }
+      var confidenceToggle = item.querySelector('.confidence-toggle');
+      if (confidenceToggle) {
+        confidenceToggle.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var list = item.querySelector('.confidence-list');
+          var expanded = confidenceToggle.getAttribute('aria-expanded') === 'true';
+          list.hidden = expanded;
+          confidenceToggle.setAttribute('aria-expanded', String(!expanded));
+          confidenceToggle.classList.toggle('expanded', !expanded);
+        });
+      }
+      (function wireEmailEdit() {
+        var textEl = item.querySelector('.contact-email-text');
+        var copyBtn = item.querySelector('.contact-email .copy-btn');
+        var editBtn = item.querySelector('.email-edit-btn');
+        var input = item.querySelector('.email-edit-input');
+        var saveBtn = item.querySelector('.email-save-btn');
+        var cancelBtn = item.querySelector('.email-cancel-btn');
+        function setEditing(on) {
+          textEl.hidden = on; copyBtn.hidden = on; editBtn.hidden = on;
+          input.hidden = !on; saveBtn.hidden = !on; cancelBtn.hidden = !on;
+        }
+        function enterEdit(e) {
+          e.stopPropagation();
+          input.value = ct.email;
+          setEditing(true);
+          input.focus();
+          input.select();
+        }
+        function cancelEdit(e) {
+          e.stopPropagation();
+          setEditing(false);
+        }
+        function save(e) {
+          e.stopPropagation();
+          var next = input.value.trim();
+          if (!next || next === ct.email) { setEditing(false); return; }
+          apiFetch('/api/contacts/' + ct.id, { method: 'PATCH', body: JSON.stringify({ email: next }) })
+            .then(function (company) {
+              COMPANIES[c.id] = company;
+              toast('Email updated for ' + ct.name);
+              renderDrawer();
+            })
+            .catch(function (err) { toast('Could not update email: ' + err.message); setEditing(false); });
+        }
+        editBtn.addEventListener('click', enterEdit);
+        cancelBtn.addEventListener('click', cancelEdit);
+        saveBtn.addEventListener('click', save);
+        input.addEventListener('click', function (e) { e.stopPropagation(); });
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); save(e); }
+          if (e.key === 'Escape') { e.preventDefault(); cancelEdit(e); }
+        });
+      })();
+      item.addEventListener('click', function () {
+        c.activeContact = ct.id;
+        renderDrawer();
+        apiFetch('/api/companies/' + c.id, { method: 'PATCH', body: JSON.stringify({ activeContact: ct.id }) })
+          .then(function (updated) { COMPANIES[c.id] = updated; })
+          .catch(function () { /* optimistic UI already updated; harmless if this fails */ });
+      });
+      list.appendChild(item);
+    });
+  }
+
+  function renderActivity(c) {
+    var entries = c.activity.slice(0, 6);
+    $('activityList').innerHTML = entries.map(function (a, idx) {
+      var isYou = a.actor === 'you';
+      var label = isYou ? 'you' : 'Claude · ' + a.actor.split(':')[1];
+      var logLink = a.log ? ' <button class="log-link" type="button" data-log-idx="' + idx + '">View log</button>' : '';
+      return '<li><span class="activity-actor ' + (isYou ? 'you' : 'claude') + '">' + label + '</span>' +
+        '<span class="activity-text">' + a.text + logLink + '</span>' +
+        '<span class="activity-time">' + a.time + '</span></li>';
+    }).join('');
+    Array.prototype.forEach.call($('activityList').querySelectorAll('.log-link'), function (btn) {
+      btn.addEventListener('click', function () {
+        showLog(entries[Number(btn.dataset.logIdx)].log);
+      });
+    });
+  }
+
+  function renderDrawer() {
+    var c = COMPANIES[selectedId];
+    $('drawerPanel').classList.toggle('from-inbox', isInbox(c));
+    var badge = decisionBadgeHtml(c.decision);
+    $('drawerName').innerHTML = escapeHtml(c.name) + (badge ? ' ' + badge : '');
+    $('drawerSub').textContent = c.sub || '';
+    $('drawerSub').hidden = !c.sub;
+    var fundingBits = [c.funding, c.fundingAmount, c.fundingDate].filter(Boolean).join(' · ');
+    $('drawerTags').innerHTML = [fundingBits, c.location, c.website].filter(Boolean)
+      .map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join('');
+    $('drawerEnriched').textContent = c.enrichedOn;
+    renderPostingBanner(c);
+
+    var enrichBtn = $('enrichBtn');
+    var enrichHasLiveTicker = enrichingIds.has(String(c.id));
+    var isEnriching = enrichHasLiveTicker || c.enrichInProgress;
+    enrichBtn.disabled = isEnriching;
+    if (!isEnriching) enrichBtn.querySelector('.btn-label').textContent = 'Enrich';
+    else if (!enrichHasLiveTicker) enrichBtn.querySelector('.btn-label').textContent = 'Enriching…';
+
+    renderContacts(c);
+
+    $('stageSelect').value = c.status;
+    renderStepper(c.status);
+    $('decisionSelect').value = c.decision;
+
+    renderDraft(c);
+    renderReply(c);
+
+    $('notesField').value = c.notes;
+    $('notesOverviewField').value = c.notesOverview;
+    $('followupText').textContent = c.followupDate ? 'Follow up if no reply by ' + c.followupDate : 'No follow-up date set';
+    $('followupFlag').style.visibility = c.followupDate ? 'visible' : 'hidden';
+
+    renderActivity(c);
+
+    var archiveLabel = $('archiveBtn').querySelector('.btn-label');
+    archiveLabel.textContent = c.archived ? 'Restore company' : 'Archive company';
+  }
+
+  // ── Expand detail panel ──────────────────────────────────
+  var EXPAND_ICON = 'M9 3H4v5M15 3h5v5M20 15v5h-5M4 15v5h5';
+  var COLLAPSE_ICON = 'M4 9h5V4M15 4v5h5M20 15h-5v5M9 20v-5H4';
+  $('expandDrawerBtn').addEventListener('click', function () {
+    var expanded = $('drawerOverlay').classList.toggle('expanded');
+    $('expandIcon').setAttribute('d', expanded ? COLLAPSE_ICON : EXPAND_ICON);
+    $('expandDrawerBtn').setAttribute('aria-label', expanded ? 'Collapse detail panel' : 'Expand detail panel');
+  });
+  $('closeDrawerBtn').addEventListener('click', closeDrawer);
+
+  // ── Drawer interactions ─────────────────────────────────
+  $('stageSelect').addEventListener('change', function (e) {
+    var id = selectedId, newKey = e.target.value;
+    apiFetch('/api/companies/' + id, { method: 'PATCH', body: JSON.stringify({ status: newKey }) })
+      .then(function (company) {
+        COMPANIES[id] = company;
+        renderStepper(newKey);
+        renderActivity(company);
+        renderTable();
+      })
+      .catch(function (err) { toast('Could not change stage: ' + err.message); e.target.value = COMPANIES[id].status; });
+  });
+
+  $('decisionSelect').addEventListener('change', function (e) {
+    var id = selectedId, newKey = e.target.value;
+    apiFetch('/api/companies/' + id, { method: 'PATCH', body: JSON.stringify({ decision: newKey }) })
+      .then(function (company) {
+        COMPANIES[id] = company;
+        if (company.decision !== 'pursuing') selectedForEnrich.delete(String(id));
+        var badge = decisionBadgeHtml(newKey);
+        $('drawerName').innerHTML = escapeHtml(company.name) + (badge ? ' ' + badge : '');
+        renderActivity(company);
+        renderTable();
+      })
+      .catch(function (err) { toast('Could not update Your call: ' + err.message); e.target.value = COMPANIES[id].decision; });
+  });
+
+  $('prevVersionBtn').addEventListener('click', function () { flipVersion(-1); });
+  $('nextVersionBtn').addEventListener('click', function () { flipVersion(1); });
+  function flipVersion(dir) {
+    var c = COMPANIES[selectedId];
+    if (!c || c.contacts.length === 0) return;
+    apiFetch('/api/companies/' + selectedId + '/flip-version?direction=' + dir, { method: 'POST' })
+      .then(function (company) { COMPANIES[selectedId] = company; renderDraft(company); })
+      .catch(function (e) { toast(e.message); });
+  }
+
+  // ── Reply to an inbox email ─────────────────────────────
+  var replyingIds = new Set();
+  $('copyReplyBtn').innerHTML = COPY_ICON;
+  function renderReplyBlanks() {
+    var blanks = $('replyText').value.match(/\[[^\[\]\n]{2,80}\](?!\()/g) || [];
+    $('replyBlanks').textContent = blanks.length ? 'Fill in before sending: ' + blanks.filter(function (b, i) { return blanks.indexOf(b) === i; }).join(', ') : '';
+    $('replyBlanks').hidden = !blanks.length;
+  }
+  function renderReply(c) {
+    $('replySection').hidden = !c.inboxThreadId;
+    if (!c.inboxThreadId) return;
+    var r = c.reply, busy = replyingIds.has(String(c.id));
+    $('replyEmpty').hidden = !!r;
+    $('draftReplyBtn').hidden = !!r;
+    $('replyCard').hidden = !r;
+    $('draftReplyBtn').disabled = $('reviseReplyBtn').disabled = $('replyGmailBtn').disabled = $('replyText').readOnly = busy;
+    if (!busy) { $('draftReplyBtn').textContent = 'Draft reply'; $('reviseReplyBtn').textContent = 'Redraft'; }
+    if (!r) return;
+    $('replyTo').textContent = 'To: ' + (r.to || '(a no-reply address: open the original email to respond)');
+    $('replyWarning').hidden = !r.warning;
+    $('replyWarning').textContent = 'Check first: ' + r.warning;
+    $('replyFiles').hidden = !r.files.length;
+    $('replyFiles').textContent = 'Attachments: ' + r.files.map(function (f) {
+      return f.name + (f.problem ? ' (not used: ' + f.problem + ')' : ' (read)');
+    }).join(', ');
+    $('replyText').value = r.body;
+    $('replyGmailBtn').textContent = r.inGmail ? 'Save another Gmail draft' : 'Save to Gmail Drafts';
+    renderReplyBlanks();
+  }
+  function draftReply(btn) {
+    var id = String(selectedId);
+    if (replyingIds.has(id)) return;
+    replyingIds.add(id);
+    var current = COMPANIES[id].reply ? $('replyText').value : '';
+    var instruction = $('replyInstruction').value.trim();
+    if (current && !instruction) instruction = 'General polish.';
+    renderReply(Object.assign({}, COMPANIES[id], current ? { reply: Object.assign({}, COMPANIES[id].reply, { body: current }) } : {}));
+    var stopTimer = withElapsedLabel(btn, 'Drafting…', function () { return String(selectedId) === id; });
+    apiFetch('/api/companies/' + id + '/reply', { method: 'POST', body: JSON.stringify({ instruction: instruction, current: current }) })
+      .then(function (company) { COMPANIES[id] = company; if (String(selectedId) === id) $('replyInstruction').value = ''; })
+      .catch(function (e) { toast(e.message); })
+      .finally(function () {
+        replyingIds.delete(id);
+        stopTimer();
+        renderTable();
+        if (String(selectedId) === id) { renderReply(COMPANIES[id]); renderActivity(COMPANIES[id]); }
+      });
+  }
+  $('draftReplyBtn').addEventListener('click', function () { draftReply($('draftReplyBtn')); });
+  $('reviseReplyBtn').addEventListener('click', function () { draftReply($('reviseReplyBtn')); });
+  $('copyReplyBtn').addEventListener('click', function () { copyToClipboard($('replyText').value, 'Reply copied'); });
+  $('replyText').addEventListener('input', function () {
+    // Kept on the record straight away, so re-rendering the drawer can't lose an edit.
+    var c = COMPANIES[selectedId];
+    if (c && c.reply) c.reply.body = $('replyText').value;
+    renderReplyBlanks();
+  });
+  $('replyText').addEventListener('change', function () {
+    var id = String(selectedId);
+    if (replyingIds.has(id)) return;
+    apiFetch('/api/companies/' + id + '/reply', { method: 'PUT', body: JSON.stringify({ body: $('replyText').value }) })
+      .catch(function (e) { toast('Could not save your edit: ' + e.message); });
+  });
+  $('replyGmailBtn').addEventListener('click', function () {
+    var id = String(selectedId), text = $('replyText').value, btn = $('replyGmailBtn');
+    function save(force) {
+      return apiFetch('/api/companies/' + id + '/reply/gmail-draft', { method: 'POST', body: JSON.stringify({ body: text, force: force }) });
+    }
+    btn.disabled = true;
+    save(false)
+      .catch(function (e) {
+        if (!e.needsConfirm) throw e;
+        return confirm(e.message + '\n\nCreate another draft?') ? save(true) : null;
+      })
+      .then(function (data) {
+        if (!data) return;
+        COMPANIES[id] = data.company;
+        toast(data.message);
+        renderTable();
+        if (String(selectedId) === id) { renderReply(data.company); renderActivity(data.company); }
+      })
+      .catch(function (e) { toast(e.message); })
+      .finally(function () { btn.disabled = replyingIds.has(String(selectedId)); });
+  });
+
+  $('regenerateBtn').addEventListener('click', function () {
+    var id = String(selectedId);
+    var c = COMPANIES[id];
+    if (!c || c.contacts.length === 0) return;
+    if (regeneratingIds.has(id)) return;
+    regeneratingIds.add(id);
+    var input = $('refineInput');
+    var instruction = input.value.trim();
+    var btn = $('regenerateBtn');
+    btn.disabled = true;
+    // id is captured above, not re-read from selectedId later - otherwise
+    // if the user switches companies before this resolves, the response
+    // (for the ORIGINAL company) would get written into whatever company
+    // is selected by then, corrupting its data and rendering into the
+    // wrong drawer. Same bug class as the Enrich button fix.
+    var stopTimer = withElapsedLabel(btn, 'Regenerating…', function () { return String(selectedId) === id; });
+    apiFetch('/api/companies/' + id + '/regenerate', { method: 'POST', body: JSON.stringify({ instruction: instruction }) })
+      .then(function (company) {
+        COMPANIES[id] = company;
+        input.value = '';
+      })
+      .catch(function (e) { toast('Regenerate failed: ' + e.message); })
+      .finally(function () {
+        regeneratingIds.delete(id);
+        stopTimer();
+        if (String(selectedId) === id) {
+          renderDraft(COMPANIES[id]);
+          renderActivity(COMPANIES[id]);
+        }
+      });
+  });
+
+  // Needs no Google setup or mailbox access, but Gmail's compose link can't
+  // carry an attachment, so the user is reminded to add the resume.
+  var MAX_COMPOSE_URL = 7000;
+  function gmailComposeUrl(to, subject, body) {
+    return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to.join(',')) +
+      '&su=' + encodeURIComponent(subject.replace(/\s+/g, ' ')) + (body ? '&body=' + encodeURIComponent(body) : '');
+  }
+  $('openGmailBtn').addEventListener('click', function () {
+    var c = COMPANIES[selectedId];
+    if (!c) return;
+    var to = c.contacts.map(function (ct) { return (ct.email || '').trim(); })
+      .filter(function (e, i, all) { return e && all.indexOf(e) === i; });
+    var body = (c.draft.versions[c.draft.currentVersion - 1] || '').trim();
+    if (!to.length) { toast('None of the contacts has an email address'); return; }
+    if (!body || !c.draft.subject) { toast("There's no email drafted yet. Run Enrich first"); return; }
+    // Compose is plain text, so [label](url) becomes "label (url)".
+    body = body.replace(/\[([^\]]+)\]\(((?:https?:\/\/|www\.)[^\s)]+)\)/g, '$1 ($2)');
+    var url = gmailComposeUrl(to, c.draft.subject, body);
+    if (url.length > MAX_COMPOSE_URL) {
+      url = gmailComposeUrl(to, c.draft.subject, '');
+      copyToClipboard(body, 'Long email copied. Paste it into Gmail, then attach your resume');
+    } else {
+      toast('Attach your resume in Gmail, send it, then click Mark as sent');
+    }
+    window.open(url, '_blank', 'noopener');
+  });
+
+  $('sendEmailBtn').addEventListener('click', function () {
+    var c = COMPANIES[selectedId];
+    if (!c || c.contacts.length === 0) return;
+    var id = String(selectedId);
+    var btn = $('sendEmailBtn');
+    function send(force) {
+      return apiFetch('/api/companies/' + id + '/send' + (force ? '?force=true' : ''), { method: 'POST' });
+    }
+    btn.disabled = true;
+    send(false)
+      .catch(function (e) {
+        if (!e.needsConfirm) throw e;
+        return confirm(e.message + '\n\nCreate another draft?') ? send(true) : null;
+      })
+      .then(function (data) {
+        if (!data) return;
+        COMPANIES[id] = data.company;
+        toast(data.message);
+        if (String(selectedId) === id) renderActivity(data.company);
+        renderTable();
+      })
+      .catch(function (e) { toast(e.message); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  $('enrichBtn').addEventListener('click', function () {
+    var id = String(selectedId);
+    if (enrichingIds.has(id)) return;
+    enrichingIds.add(id);
+    var btn = $('enrichBtn');
+    var label = btn.querySelector('.btn-label');
+    btn.disabled = true;
+    // Only keep repainting the shared button while this company is still
+    // the one on screen - otherwise the ticking timer would keep stamping
+    // "Enriching..." over whatever company the user has since switched to.
+    var stopTimer = withElapsedLabel(label, 'Enriching…', function () { return String(selectedId) === id; });
+    apiFetch('/api/companies/' + id + '/enrich', { method: 'POST' })
+      .then(function (company) {
+        COMPANIES[id] = company;
+        toast('Enrich complete for ' + company.name);
+        return refreshNotifications();
+      })
+      .catch(function (e) { toast('Enrich failed: ' + e.message); })
+      .finally(function () {
+        enrichingIds.delete(id);
+        stopTimer();
+        renderTable();
+        // renderDrawer() re-derives the button's disabled/label state from
+        // enrichingIds every time it runs, so if the user is looking at a
+        // different company, that company's own state (untouched by this
+        // request) is what shows - never this one's leftover state.
+        if (String(selectedId) === id) renderDrawer();
+      });
+  });
+
+  function currentActiveContactId() {
+    var c = COMPANIES[selectedId];
+    var ac = c && activeContactOf(c);
+    return ac ? String(ac.id) : null;
+  }
+
+  $('generateLinkedinBtn').addEventListener('click', function () {
+    var id = currentActiveContactId();
+    if (!id || generatingLinkedinIds.has(id)) return;
+    generatingLinkedinIds.add(id);
+    var btn = $('generateLinkedinBtn');
+    btn.disabled = true;
+    btn.classList.add('spinning');
+    apiFetch('/api/contacts/' + id + '/generate-linkedin', { method: 'POST' })
+      .then(function (company) {
+        COMPANIES[company.id] = company;
+        toast('LinkedIn message generated');
+      })
+      .catch(function (e) { toast('Could not generate: ' + e.message); })
+      .finally(function () {
+        generatingLinkedinIds.delete(id);
+        // renderDraft() re-derives this button's spinning/disabled state
+        // from generatingLinkedinIds each time, so switching to a different
+        // contact mid-generate never inherits this one's leftover state.
+        if (currentActiveContactId() === id) renderDrawer();
+      });
+  });
+
+  $('addContactBtn').addEventListener('click', function () {
+    var id = selectedId;
+    var name = window.prompt('Contact name?');
+    if (!name) return;
+    var title = window.prompt('Title?', 'Co-founder') || 'Co-founder';
+    var email = window.prompt('Email?', '') || '';
+    apiFetch('/api/companies/' + id + '/contacts', { method: 'POST', body: JSON.stringify({ name: name, title: title, email: email }) })
+      .then(function (company) {
+        COMPANIES[id] = company;
+        toast('Added ' + name);
+        renderDrawer();
+        renderTable();
+      })
+      .catch(function (e) { toast(e.message); });
+  });
+
+  $('viewHistoryBtn').addEventListener('click', function () {
+    var c = COMPANIES[selectedId];
+    var companyRuns = c.activity.map(function (a) { return a.log; }).filter(Boolean);
+    openRunsModal(companyRuns, c.name);
+  });
+
+  $('archiveBtn').addEventListener('click', function () {
+    var id = selectedId;
+    var c = COMPANIES[id];
+    apiFetch('/api/companies/' + id, { method: 'PATCH', body: JSON.stringify({ archived: !c.archived }) })
+      .then(function (company) {
+        COMPANIES[id] = company;
+        toast(company.archived ? company.name + ' archived — restore anytime' : company.name + ' restored');
+        renderTable();
+        renderActivity(company);
+        $('archiveBtn').querySelector('.btn-label').textContent = company.archived ? 'Restore company' : 'Archive company';
+      })
+      .catch(function (e) { toast(e.message); });
+  });
+
+  $('notesField').addEventListener('blur', function (e) {
+    var id = selectedId;
+    var value = e.target.value;
+    if (COMPANIES[id].notes === value) return;
+    COMPANIES[id].notes = value;
+    apiFetch('/api/companies/' + id, { method: 'PATCH', body: JSON.stringify({ notes: value }) }).catch(function () {});
+  });
+
+  $('notesOverviewField').addEventListener('blur', function (e) {
+    var id = selectedId;
+    var value = e.target.value;
+    if (COMPANIES[id].notesOverview === value) return;
+    COMPANIES[id].notesOverview = value;
+    apiFetch('/api/companies/' + id, { method: 'PATCH', body: JSON.stringify({ notesOverview: value }) })
+      .then(function () { renderTable(); })
+      .catch(function () {});
+  });
+
+  // ── Fetch companies ─────────────────────────────────────
+  function withElapsedLabel(el, prefix, shouldUpdate) {
+    var startedAt = Date.now();
+    var tick = function () {
+      if (shouldUpdate && !shouldUpdate()) return;
+      el.textContent = prefix + ' (' + Math.round((Date.now() - startedAt) / 1000) + 's — see terminal for live progress)';
+    };
+    tick();
+    var timer = setInterval(tick, 1000);
+    return function stop() { clearInterval(timer); };
+  }
+
+  $('fetchBtn').addEventListener('click', function () {
+    var search = SEARCHES[activeSearchId];
+    if (!search) { toast('Create or select a search first'); return; }
+    var btn = $('fetchBtn');
+    var label = btn.querySelector('.btn-label');
+    btn.disabled = true;
+    var stopTimer = withElapsedLabel(label, 'Fetching…');
+    apiFetch('/api/searches/' + activeSearchId + '/fetch', { method: 'POST' })
+      .then(function (data) {
+        data.companies.forEach(function (c) { upsertCompany(c); });
+        search.hasFetched = true;
+        toast(data.added > 0
+          ? data.added + ' new compan' + (data.added === 1 ? 'y' : 'ies') + ' matched "' + search.name + '"'
+          : 'No new matches for "' + search.name + '" this time');
+        return refreshNotifications();
+      })
+      .then(function () { renderTable(); })
+      .catch(function (e) { toast('Fetch failed: ' + e.message); })
+      .finally(function () { stopTimer(); btn.disabled = false; updateFetchBtnState(); });
+  });
+
+  // ── Find job postings (Firecrawl) — second discovery source, feeds
+  // into the same companies list as Fetch, see app/routers/job_postings.py
+  $('jobPostingsBtn').addEventListener('click', function () {
+    var btn = $('jobPostingsBtn');
+    var label = btn.querySelector('.btn-label');
+    btn.disabled = true;
+    var stopTimer = withElapsedLabel(label, 'Searching…');
+    apiFetch('/api/job-postings/find', { method: 'POST' })
+      .then(function (data) {
+        data.companies.forEach(function (c) { upsertCompany(c); });
+        toast(data.added > 0
+          ? data.added + ' new compan' + (data.added === 1 ? 'y' : 'ies') + ' with open postings found'
+          : 'No new job postings found this time');
+        return refreshNotifications();
+      })
+      .then(function () { renderTable(); })
+      .catch(function (e) { toast('Job posting search failed: ' + e.message); })
+      .finally(function () { stopTimer(); btn.disabled = false; label.textContent = 'Find job postings'; });
+  });
+
+  // ── Check inbox ─────────────────────────────────────────
+  var INBOX_EVERY_MS = 30 * 60 * 1000;
+  var inboxBusy = false;
+  function checkInbox(days, quiet) {
+    if (inboxBusy) return;
+    inboxBusy = true;
+    var btn = $('inboxBtn'), label = btn.querySelector('.btn-label');
+    btn.disabled = true;
+    var stopTimer = withElapsedLabel(label, 'Checking inbox…');
+    apiFetch('/api/inbox/check', { method: 'POST', body: JSON.stringify({ days: days }) })
+      .then(function (data) {
+        appSettings.inbox = data.inbox;
+        data.companies.forEach(function (c) { upsertCompany(c); });
+        if (!quiet || data.added) toast(data.message);
+        if (data.companies.length) renderTable();
+        return refreshNotifications();
+      })
+      .catch(function (e) {
+        if (!quiet) toast(e.message);
+        return apiFetch('/api/settings').then(function (s) {
+          appSettings.inbox = s.inbox;
+          // Let the next automatic check wait its turn after a failure too.
+          appSettings.inbox.lastChecked = Date.now() / 1000;
+        }).catch(function () {});
+      })
+      .finally(function () { inboxBusy = false; stopTimer(); btn.disabled = false; label.textContent = 'Check inbox'; });
+  }
+  function autoCheckInbox() {
+    var inbox = appSettings.inbox || {};
+    if (!(appSettings.gmail || {}).connected || !inbox.enabled) return;
+    if (Date.now() - (inbox.lastChecked || 0) * 1000 >= INBOX_EVERY_MS) checkInbox(null, true);
+  }
+  setInterval(autoCheckInbox, 60 * 1000);
+  function closeInboxModal() { $('inboxModal').hidden = true; }
+  $('inboxBtn').addEventListener('click', function () {
+    if ((appSettings.inbox || {}).enabled) checkInbox(null, false);
+    else $('inboxModal').hidden = false;
+  });
+  $('closeInboxModal').addEventListener('click', closeInboxModal);
+  $('cancelInbox').addEventListener('click', closeInboxModal);
+  $('startInbox').addEventListener('click', function () {
+    closeInboxModal();
+    appSettings.inbox = { enabled: true, lastChecked: Date.now() / 1000 };
+    checkInbox(Number($('inboxRange').value), false);
+  });
+  $('inboxOffBtn').addEventListener('click', function () {
+    apiFetch('/api/inbox', { method: 'DELETE' })
+      .then(function (s) { appSettings.inbox = s; renderConnections(); toast('Inbox checks turned off. Your records stay.'); })
+      .catch(function (e) { toast(e.message); });
+  });
+
+  // ── Check replies (manual, no background polling) ───────
+  $('checkRepliesBtn').addEventListener('click', function () {
+    var btn = $('checkRepliesBtn');
+    btn.disabled = true;
+    toast('Checking replies…');
+    apiFetch('/api/check-replies', { method: 'POST' })
+      .then(function (data) {
+        toast(data.message);
+        if (!data.companies.length) return;
+        return loadAll().then(function () {
+          renderTable();
+          renderNotifications();
+          if (drawerIsOpen && COMPANIES[selectedId]) renderDrawer();
+        });
+      })
+      .catch(function (e) { toast('Check failed: ' + e.message); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  // ── Filters & search ────────────────────────────────────
+  $('searchInput').addEventListener('input', applyFilters);
+
+  // ── Settings modal ──────────────────────────────────────
+  var settingsModal = $('settingsModal');
+  function populateSettingsForm() {
+    renderKeys();
+    renderConnections();
+    $('kitLoom').value = appSettings.loomUrl || '';
+    $('kitGithub').value = appSettings.githubUrl || '';
+    $('kitPortfolio').value = appSettings.portfolioUrl || '';
+    $('kitCriteriaDefault').value = appSettings.defaultCriteriaText || '';
+    $('kitLookingFor').value = appSettings.lookingFor || '';
+    $('kitAvailability').value = appSettings.availabilityLine || '';
+    $('kitEmailTemplate').value = appSettings.emailTemplate || '';
+    $('kitEmailTemplatePosting').value = appSettings.emailTemplatePosting || '';
+    $('kitEmailSignature').value = appSettings.emailSignature || '';
+  }
+  // Resume and Gmail apply immediately, so they're rendered on their own
+  // without resetting unsaved text in the rest of the form.
+  function renderSendLabel() {
+    var connected = !!(appSettings.gmail || {}).connected;
+    $('sendEmailLabel').textContent = connected ? 'Create Gmail draft' : 'Mark as sent';
+    $('sendEmailBtn').className = 'btn ' + (connected ? 'primary' : 'ghost');
+    $('openGmailBtn').hidden = connected;
+    $('inboxBtn').hidden = !connected;
+  }
+  function renderConnections() {
+    var g = appSettings.gmail || {};
+    var pill = $('gmailPill');
+    pill.className = 'status-pill ' + (g.connected ? 'connected' : 'neutral');
+    pill.innerHTML = '<span class="status-dot"></span>' +
+      (g.connected ? 'Connected as ' + escapeHtml(g.address) : g.configured ? 'Ready to connect' : 'Using Open in Gmail');
+    $('gmailHint').textContent = g.connected
+      ? 'Shortlist creates drafts in your Gmail with your resume attached. It never sends them: you review and send each one in Gmail.'
+      : 'No setup needed: Open in Gmail on any company fills in the email for you. Attach your resume there and send it.';
+    $('gmailGuide').hidden = !!g.connected;
+    var inbox = appSettings.inbox || {};
+    $('inboxRow').hidden = !g.connected || !inbox.enabled;
+    $('inboxStatus').textContent = 'Checking your inbox for job opportunities' +
+      (inbox.lastChecked ? ', last at ' + new Date(inbox.lastChecked * 1000).toLocaleString() : '') + '.';
+    $('gmailConnectBtn').disabled = !g.configured;
+    $('gmailClientBtn').textContent = g.configured ? 'Replace Google credentials' : 'Upload Google credentials';
+    $('gmailDisconnectBtn').hidden = !g.connected;
+    var name = appSettings.resumeFilename || '';
+    $('kitResume').value = name && !appSettings.resumeReady ? name + ' (file not uploaded)' : name;
+    $('resumeRemoveBtn').hidden = !name;
+    renderSendLabel();
+  }
+  function renderKeys() {
+    // The mode, not a live check: the CLI login itself isn't tested here.
+    $('claudeModePill').innerHTML = '<span class="status-dot"></span>' +
+      (appSettings.claudeMode === 'api' ? 'Using your Anthropic API key' : 'Using your Claude Code login');
+    $('secretStoreName').textContent = appSettings.secretStore || '';
+    var box = $('apiKeyRows');
+    box.innerHTML = '';
+    (appSettings.apiKeys || []).forEach(function (k) {
+      var row = document.createElement('div');
+      row.className = 'kit-field';
+      row.innerHTML = '<label></label><input type="password" autocomplete="off" spellcheck="false" />' +
+        '<button class="btn ghost" type="button">Save</button><button class="btn ghost" type="button">Remove</button>';
+      var label = row.querySelector('label'), input = row.querySelector('input');
+      var save = row.querySelectorAll('button')[0], remove = row.querySelectorAll('button')[1];
+      label.innerHTML = '<a href="' + k.url + '" target="_blank" rel="noopener noreferrer">' + k.label + '</a>';
+      label.title = k.purpose;
+      input.id = 'key_' + k.name;
+      input.setAttribute('aria-label', k.label + ' API key');
+      input.placeholder = k.source === 'env' ? 'Set in .env' : k.source ? 'Saved' : k.purpose;
+      input.disabled = save.hidden = k.source === 'env';
+      remove.hidden = k.source !== 'stored';
+      function update(opts, message) {
+        apiFetch('/api/settings/keys/' + k.name, opts)
+          .then(function (s) { appSettings = s; renderKeys(); toast(message); })
+          .catch(function (e) { toast(e.message); });
+      }
+      save.addEventListener('click', function () {
+        if (!input.value.trim()) { toast('Paste the key first'); return; }
+        update({ method: 'PUT', body: JSON.stringify({ value: input.value }) }, k.label + ' key saved');
+      });
+      remove.addEventListener('click', function () { update({ method: 'DELETE' }, k.label + ' key removed'); });
+      box.appendChild(row);
+    });
+  }
+  function uploadOnPick(buttonId, inputId, url, done) {
+    $(buttonId).addEventListener('click', function () { $(inputId).click(); });
+    $(inputId).addEventListener('change', function () {
+      var file = $(inputId).files[0];
+      if (!file) return;
+      var form = new FormData();
+      form.append('file', file);
+      apiFetch(url, { method: 'POST', body: form })
+        .then(done)
+        .catch(function (e) { toast(e.message); })
+        .finally(function () { $(inputId).value = ''; });
+    });
+  }
+  uploadOnPick('resumeUploadBtn', 'resumeFile', '/api/settings/resume', function (s) {
+    appSettings = s; renderConnections(); toast('Resume uploaded');
+  });
+  uploadOnPick('gmailClientBtn', 'gmailClientFile', '/api/gmail/client', function (g) {
+    appSettings.gmail = g; renderConnections(); toast('Credentials saved. Now connect Gmail');
+  });
+  $('resumeRemoveBtn').addEventListener('click', function () {
+    apiFetch('/api/settings/resume', { method: 'DELETE' })
+      .then(function (s) { appSettings = s; renderConnections(); toast('Resume removed'); })
+      .catch(function (e) { toast(e.message); });
+  });
+  $('gmailConnectBtn').addEventListener('click', function () {
+    apiFetch('/api/gmail/connect', { method: 'POST' })
+      .then(function (data) { location.href = data.url; })
+      .catch(function (e) { toast(e.message); });
+  });
+  $('gmailDisconnectBtn').addEventListener('click', function () {
+    apiFetch('/api/gmail/disconnect', { method: 'POST' })
+      .then(function (g) { appSettings.gmail = g; renderConnections(); toast(g.message); })
+      .catch(function (e) { toast(e.message); });
+  });
+  (function showGmailResult() {
+    var params = new URLSearchParams(location.search);
+    var error = params.get('gmail_error');
+    if (!error && !params.get('gmail')) return;
+    history.replaceState(null, '', location.pathname);
+    toast(error || 'Gmail connected');
+  })();
+  function openSettings() {
+    apiFetch('/api/settings').then(function (s) { appSettings = s; populateSettingsForm(); }).catch(function () { populateSettingsForm(); });
+    settingsModal.hidden = false;
+  }
+  function closeSettings() { settingsModal.hidden = true; }
+  $('settingsBtn').addEventListener('click', openSettings);
+  $('closeSettings').addEventListener('click', closeSettings);
+  $('cancelSettings').addEventListener('click', closeSettings);
+  $('saveSettingsBtn').addEventListener('click', function () {
+    var unsavedKey = Array.prototype.find.call($('apiKeyRows').querySelectorAll('input'), function (i) { return i.value.trim(); });
+    if (unsavedKey) { toast('Click Save next to the ' + unsavedKey.getAttribute('aria-label') + ' first'); unsavedKey.focus(); return; }
+    apiFetch('/api/settings', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        loomUrl: $('kitLoom').value,
+        githubUrl: $('kitGithub').value,
+        portfolioUrl: $('kitPortfolio').value,
+        defaultCriteriaText: $('kitCriteriaDefault').value,
+        lookingFor: $('kitLookingFor').value,
+        availabilityLine: $('kitAvailability').value,
+        emailTemplate: $('kitEmailTemplate').value,
+        emailTemplatePosting: $('kitEmailTemplatePosting').value,
+        emailSignature: $('kitEmailSignature').value,
+      }),
+    })
+      .then(function (s) { appSettings = s; closeSettings(); toast('Settings saved'); })
+      .catch(function (e) { toast('Could not save: ' + e.message); });
+  });
+  settingsModal.addEventListener('click', function (e) { if (e.target === settingsModal) closeSettings(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var otherModalWasOpen = !settingsModal.hidden || !$('logModal').hidden || !runsModal.hidden || !importModal.hidden || !searchFormModal.hidden || !$('inboxModal').hidden;
+    if (!settingsModal.hidden) closeSettings();
+    if (!$('logModal').hidden) closeLogModal();
+    if (!$('inboxModal').hidden) closeInboxModal();
+    if (!runsModal.hidden) closeRunsModal();
+    if (!importModal.hidden) { closeImportModal(); resetImportModal(); }
+    if (!searchFormModal.hidden) closeSearchForm();
+    if (!otherModalWasOpen && drawerIsOpen) closeDrawer();
+  });
+
+  // Clicking outside the drawer closes it, same as Escape — but not when a
+  // table row (switches the drawer's company) or another modal/popover
+  // (already has its own outside-click handling) is what was actually clicked.
+  // Uses composedPath() (captured at dispatch time), not e.target — clicks
+  // inside the drawer (e.g. a contact row) can trigger renderDrawer(), which
+  // rebuilds the drawer's innerHTML and detaches e.target from the document
+  // before this listener runs, making a plain .contains(e.target) check
+  // wrongly think the click landed outside.
+  document.addEventListener('click', function (e) {
+    if (!drawerIsOpen) return;
+    var path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
+    if (path.indexOf($('drawerOverlay')) !== -1) return;
+    if (path.some(function (el) { return el.nodeType === 1 && el.matches && el.matches('#boardBody tr'); })) return;
+    var otherModalOpen = !settingsModal.hidden || !$('logModal').hidden || !runsModal.hidden || !importModal.hidden || !searchFormModal.hidden;
+    if (otherModalOpen) return;
+    if (!colPopover.hidden || !searchPopover.hidden || !notifPopover.hidden || !statusPopover.hidden || !decisionPopover.hidden || !sourcePopover.hidden || !criteriaPopover.hidden) return;
+    closeDrawer();
+  });
+
+  // ── Bulk enrich ──────────────────────────────────────────
+  function updateEnrichSelectedBtn() {
+    var btn = $('enrichSelectedBtn');
+    var n = selectedForEnrich.size;
+    btn.querySelector('.btn-label').textContent = n ? 'Enrich selected (' + n + ')' : 'Enrich selected';
+    btn.disabled = n === 0;
+    var visible = Array.prototype.filter.call(document.querySelectorAll('#boardBody tr'), function (r) { return r.style.display !== 'none'; });
+    var allChecked = visible.length > 0 && visible.every(function (r) { return selectedForEnrich.has(r.dataset.id); });
+    $('selectAllCheckbox').checked = allChecked;
+  }
+
+  $('selectAllCheckbox').addEventListener('change', function () {
+    var checked = $('selectAllCheckbox').checked;
+    document.querySelectorAll('#boardBody tr').forEach(function (r) {
+      if (r.style.display === 'none') return;
+      if (checked) selectedForEnrich.add(r.dataset.id); else selectedForEnrich.delete(r.dataset.id);
+    });
+    renderTable();
+  });
+
+  $('enrichSelectedBtn').addEventListener('click', function () {
+    var ids = Array.from(selectedForEnrich).filter(function (id) { return COMPANIES[id] && !COMPANIES[id].archived; });
+    if (ids.length === 0) return;
+    var btn = $('enrichSelectedBtn');
+    var label = btn.querySelector('.btn-label');
+    btn.disabled = true;
+    var done = 0, failed = 0;
+    var runNext = function () {
+      if (done + failed >= ids.length) {
+        var finish = function () {
+          btn.disabled = selectedForEnrich.size === 0;
+          label.textContent = 'Enrich selected';
+          toast('Enriched ' + done + ' of ' + ids.length + (failed ? ' (' + failed + ' failed)' : '') + ' — see notifications for details');
+        };
+        // Full refresh so the table, notifications, and selection state are
+        // all guaranteed to match the server after a batch run — not just
+        // relying on the per-item patches applied during the loop above.
+        loadAll().then(function () {
+          renderTable();
+          renderNotifications();
+          updateFetchBtnState();
+          finish();
+        }).catch(function () {
+          renderTable();
+          finish();
+        });
+        return;
+      }
+      var id = ids[done + failed];
+      label.textContent = 'Enriching ' + (done + failed + 1) + ' of ' + ids.length + ' — see terminal for live progress';
+      apiFetch('/api/companies/' + id + '/enrich', { method: 'POST' })
+        .then(function (company) {
+          COMPANIES[id] = company;
+          // status only advances past 'added' on a real success (see backend) —
+          // leave failed attempts checked so they're easy to retry in the next run.
+          if (company.status !== 'added') selectedForEnrich.delete(id);
+          done++;
+        })
+        .catch(function () { failed++; })
+        .then(runNext);
+    };
+    runNext();
+  });
+
+  // ── Sortable column headers ──────────────────────────────
+  document.querySelectorAll('table.board thead th[data-sort-key]').forEach(function (th) {
+    th.addEventListener('click', function () {
+      var key = th.dataset.sortKey;
+      if (currentSort.key === key) {
+        currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSort.key = key;
+        currentSort.dir = key === 'name' ? 'asc' : 'desc';
+      }
+      renderTable();
+    });
+  });
+
+  // ── Init ────────────────────────────────────────────────
+  loadAll().then(function () {
+    Object.keys(COMPANIES).forEach(function (id) {
+      var c = COMPANIES[id];
+      if (wantsEnrich(c)) selectedForEnrich.add(id);
+    });
+    renderTable();
+    renderColPopover();
+    renderSearchPopover();
+    renderStatusPopover();
+    renderDecisionPopover();
+    renderSourcePopover();
+    updateStatusFilterBtn();
+    updateDecisionFilterBtn();
+    updateSourceFilterBtn();
+    updateCriteriaLine();
+    updateFetchBtnState();
+    renderNotifications();
+    autoCheckInbox();
+  }).catch(function (e) {
+    document.body.insertAdjacentHTML('afterbegin',
+      '<div style="padding:16px;background:#B5524A;color:#fff;font-family:sans-serif;">' +
+      'Could not reach the Shortlist server (' + e.message + '). Is it running? See README for `uvicorn app.main:app`.' +
+      '</div>');
+  });
+})();
+</script>
+</body>
+</html>
