@@ -183,7 +183,8 @@ def _posting_hook_note(posting_context: str) -> str:
     return (
         f"\n\nThis company has an actual open posting the sender found (not a cold pitch) - "
         f"lead the subject and opening with that directly instead of searching for an unrelated "
-        f"company fact or news angle: {posting}. Reference the specific role by name. This is a "
+        f"company fact or news angle: {posting}. Reference the specific role by name, and in the "
+        f"subject pair it with how the sender can help. This is a "
         f"stronger, more relevant reason to reach out than anything about their funding or a "
         f"generic company fact, so don't bury it or replace it with something else."
     )
@@ -207,11 +208,17 @@ def _email_rules_note(settings: dict, looking_for: str = "", posting_context: st
         + "outreach email to a company post-raise leads with that, so it reads as generic and "
         + "gets ignored. Find a different, more specific hook for the subject instead (something "
         + "about their product, mission, or a news mention from an angle other than \"they just "
-        + "raised money\"); the congrats/funding reference can still go in the body."
-        + " The subject should NOT be a standalone fact about the company with no connection to "
-        + "the sender - it needs to imply why the sender is reaching out, e.g. by tying the "
-        + "company fact to what the sender builds/offers, or posing it as a question/idea the "
-        + "sender has for them, not just reporting something true about the company back to them."
+        + "raised money\")."
+        + " The subject must say where the sender's experience can help THIS company: name the "
+        + "company's own problem or goal and the help on offer (for example \"Helping Acme's support "
+        + "agents get refunds right\"). It must NOT describe the sender's past work, employer, "
+        + "industry or achievements - those belong in the body - and must not be a bare fact about "
+        + "the company. Promise only help the sender's background in the email supports."
+        + " In the body, spend at most one short sentence on the company. They know what they do, so "
+        + "never describe their product, customers or funding back to them. Spend the rest on how the "
+        + "sender's experience helps with their problem: tie each piece of experience to a need they "
+        + "have and what it would do for them. Do not present a guess about their needs as a fact, "
+        + "and do not add experience the sender hasn't given."
         + " Never use an em dash (—) anywhere in the subject or body - use a comma, period, "
         + "or plain hyphen (-) instead."
         + _no_signature_note(settings)
@@ -222,8 +229,8 @@ def _email_rules_note(settings: dict, looking_for: str = "", posting_context: st
 
 
 EMAIL_SCHEMA_FIELDS = (
-    '"subject": str (eye-catching, specific to this company/founders, AND connected to why '
-    'the sender is reaching out - not congrats/funding, not a bare company fact, see instructions above), '
+    '"subject": str (specific to this company, saying where the sender can help them - not the '
+    "sender's past work, not congrats/funding, not a bare company fact, see instructions above), "
     '"body": str (plain text, may include \\n line breaks)'
 )
 
@@ -578,7 +585,7 @@ def enrich_company(company_id: int):
                     "together as a group (e.g. \"Hi Sam and Priya,\" for two people, or list first "
                     "names naturally for more) - a single shared email, not a separate one per person. "
                     f"The sender's outreach kit: {_kit_line(settings)}."
-                    + (f" Reference this news naturally in the body: {mention}." if mention else "")
+                    + (f" Background only, to work out what they may need help with - don't recount it: {mention}." if mention else "")
                     + _email_rules_note(settings, _looking_for(conn, company, settings), company["posting_context"])
                 )
                 email_schema = 'Schema: {"reasoning": str, ' + EMAIL_SCHEMA_FIELDS + '}'
@@ -697,7 +704,7 @@ def regenerate_draft(company_id: int, body: RegenerateBody):
             + "this company/its founders - don't just leave it as-is by default. If the current draft's "
             + "subject and body only have generic details, search the web for one concrete, specific stat "
             + "or fact about this company (a real usage number, client count, model size, etc., not just "
-            + "the funding round) and use that as the subject's hook instead."
+            + "the funding round) and use it to make the subject's offer of help more specific."
             + _email_rules_note(settings, _looking_for(conn, company, settings), company["posting_context"])
         )
         schema = 'Schema: {"reasoning": str, ' + EMAIL_SCHEMA_FIELDS + '}'
