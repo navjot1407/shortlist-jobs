@@ -142,7 +142,9 @@ def serialize_company(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
         "postingContext": row["posting_context"],
         "inboxThreadId": row["inbox_thread_id"],
         "inboxSubject": row["inbox_subject"],
-        "reply": {k: v for k, v in json.loads(row["reply"]).items() if k in ("body", "to", "files", "warning", "inGmail")}
+        "linkedinMessage": row["linkedin_message"],
+        "replyVia": row["reply_via"],
+        "reply": {k: v for k, v in json.loads(row["reply"]).items() if k in ("body", "to", "files", "warning", "inGmail", "sent")}
                  if row["reply"] else None,
         "archived": bool(row["archived"]),
         "activeContact": row["active_contact_id"],

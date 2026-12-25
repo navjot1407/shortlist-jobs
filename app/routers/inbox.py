@@ -45,6 +45,9 @@ COUNTS = (
     "marketing, confirmations that an application was received, and rejections."
 )
 
+# LinkedIn and similar relays: writing to that address reaches nobody.
+RELAY = re.compile(r"no-?reply|do-?not-?reply|notifications?@|@(.+\.)?linkedin\.com$")
+
 _running = threading.Lock()
 
 
@@ -159,6 +162,9 @@ def _save(conn, message: dict, info: dict, run_id: int) -> tuple[int, bool]:
             "UPDATE companies SET last_touch = ?, inbox_thread_id = ?, inbox_subject = ? WHERE id = ?",
             (when, message["thread_id"], subject, company_id),
         )
+        # They've moved to email. LinkedIn's own notifications don't count.
+        if not RELAY.search(address):
+            conn.execute("UPDATE companies SET reply_via = '' WHERE id = ?", (company_id,))
         log_activity(conn, company_id, "claude:Inbox", f"found a job email from {sender or address}: <strong>{subject}</strong>", run_id)
         touch_company(conn, company_id)
         return company_id, False
@@ -177,8 +183,7 @@ def _save(conn, message: dict, info: dict, run_id: int) -> tuple[int, bool]:
         (name, _clean(info.get("location"), 80), website if re.match(r"https?://", website) else "", SOURCE, when,
          "\n".join(n for n in notes if n), role, message["thread_id"], subject),
     ).lastrowid
-    # LinkedIn and similar relays: writing to that address reaches nobody.
-    relay = re.search(r"no-?reply|do-?not-?reply|notifications?@|@(.+\.)?linkedin\.com$", address)
+    relay = RELAY.search(address)
     if sender or not relay:
         display = sender or address
         contact_id = conn.execute(

@@ -1462,7 +1462,7 @@
 
   <div class="view-tabs" role="tablist" aria-label="Where companies came from">
     <button class="view-tab" id="tabOutreach" type="button" role="tab" data-view="outreach">Outreach <span id="tabOutreachCount"></span></button>
-    <button class="view-tab" id="tabInbox" type="button" role="tab" data-view="inbox">From your inbox <span id="tabInboxCount"></span></button>
+    <button class="view-tab" id="tabInbox" type="button" role="tab" data-view="inbox">They contacted you <span id="tabInboxCount"></span></button>
   </div>
 
   <div class="filters">
@@ -1477,6 +1477,10 @@
     <button class="btn primary" id="inboxBtn" type="button" data-only="inbox" title="Adds job opportunities people have emailed you" hidden>
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
       <span class="btn-label">Check inbox</span>
+    </button>
+    <button class="btn ghost" id="linkedinAddBtn" type="button" data-only="inbox" title="Paste a LinkedIn message to add it here">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.6c0-1.34-.02-3.06-1.87-3.06-1.87 0-2.16 1.46-2.16 2.96V21H9z"/></svg>
+      <span class="btn-label">From LinkedIn</span>
     </button>
     <div class="col-control" data-only="outreach">
       <button class="chip" id="searchSetBtn" type="button" aria-haspopup="true" aria-controls="searchPopover">
@@ -1505,6 +1509,10 @@
         <button class="menu-item" id="addCompanyBtn" type="button">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
           Add manually
+        </button>
+        <button class="menu-item" id="linkedinMenuBtn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.6c0-1.34-.02-3.06-1.87-3.06-1.87 0-2.16 1.46-2.16 2.96V21H9z"/></svg>
+          From LinkedIn
         </button>
         <button class="menu-item" id="importBtn" type="button">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
@@ -1664,6 +1672,8 @@
           <textarea class="reply-text" id="replyText" aria-label="Your reply"></textarea>
           <div class="draft-actions" style="padding-top:12px">
             <button class="btn primary" id="replyGmailBtn" type="button">Save to Gmail Drafts</button>
+            <button class="btn primary" id="replyCopyMainBtn" type="button">Copy reply</button>
+            <button class="btn ghost" id="replySentBtn" type="button">Mark as sent</button>
             <button class="copy-btn" id="copyReplyBtn" type="button" title="Copy reply" aria-label="Copy reply"></button>
           </div>
           <div class="refine-row">
@@ -1970,6 +1980,32 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="linkedinModal" role="dialog" aria-modal="true" aria-labelledby="linkedinTitle" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <p class="modal-title" id="linkedinTitle">Add from LinkedIn</p>
+      <button class="icon-btn" id="closeLinkedinModal" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="kit-field">
+        <label for="linkedinText">Their message</label>
+        <textarea id="linkedinText" rows="9" maxlength="20000" placeholder="Copy the conversation from LinkedIn, including their name and headline, and paste it here"></textarea>
+      </div>
+      <div class="kit-field">
+        <label for="linkedinProfile">Their profile link (optional)</label>
+        <input type="text" id="linkedinProfile" placeholder="linkedin.com/in/..." />
+      </div>
+      <p class="settings-hint">Claude fills in the company, person and role, then drafts a reply. You copy it back to LinkedIn yourself; Shortlist never opens your LinkedIn.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="cancelLinkedin" type="button">Cancel</button>
+      <button class="btn primary" id="saveLinkedin" type="button">Add and draft reply</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="searchFormModal" role="dialog" aria-modal="true" aria-labelledby="searchFormTitle" hidden>
   <div class="modal">
     <div class="modal-head">
@@ -2149,7 +2185,7 @@
           var isStructured = detail && typeof detail === 'object';
           var error = new Error((isStructured ? detail.message : detail) || (res.status + ' ' + res.statusText));
           if (isStructured && detail.companyId != null) error.companyId = detail.companyId;
-          if (isStructured && detail.needsConfirm) error.needsConfirm = true;
+          if (isStructured && detail.needsConfirm) { error.needsConfirm = true; error.info = detail.info; }
           throw error;
         });
       }
@@ -2233,6 +2269,12 @@
   }
   function renderPostingBanner(c) {
     var el = $('drawerPosting');
+    if (c.replyVia === 'linkedin') {
+      el.innerHTML = '<details><summary>Their LinkedIn message</summary><div style="white-space:pre-wrap;margin-top:8px;max-height:260px;overflow:auto">' +
+        escapeHtml(c.linkedinMessage) + '</div></details>';
+      el.hidden = false;
+      return;
+    }
     if (c.inboxThreadId) {
       var mailUrl = 'https://mail.google.com/mail/u/?authuser=' + encodeURIComponent((appSettings.gmail || {}).address || '') +
         '#all/' + encodeURIComponent(c.inboxThreadId);
@@ -2446,7 +2488,7 @@
   };
   function sourceCategoryOf(c) {
     var s = c.source || '';
-    if (s.indexOf('Gmail:') === 0) return 'inbox';
+    if (s.indexOf('Gmail:') === 0 || s.indexOf('LinkedIn:') === 0) return 'inbox';
     if (s.indexOf('Firecrawl:') === 0) return 'jobPosting';
     if (s.indexOf('Fetched:') === 0) return 'aiFetch';
     if (s === 'Imported from sheet') return 'imported';
@@ -2457,6 +2499,10 @@
   // haven't already posted a role or written to the user.
   function isInbox(c) { return sourceCategoryOf(c) === 'inbox'; }
   function replyState(c) {
+    if (c.replyVia === 'linkedin') {
+      if (['interview', 'offer', 'rejected'].indexOf(c.status) !== -1 || (c.reply && c.reply.sent)) return 'Answered';
+      return c.reply ? 'Drafted' : 'Not drafted';
+    }
     if (['added', 'researching'].indexOf(c.status) === -1) return 'Answered';
     if (!c.reply) return 'Not drafted';
     return c.reply.inGmail ? 'In Gmail Drafts' : 'Drafted';
@@ -2509,8 +2555,8 @@
     });
     $('boardEmpty').hidden = total > 0;
     $('boardEmpty').textContent = currentView === 'outreach' ? 'No companies yet. Click Fetch companies to find some.'
-      : (appSettings.gmail || {}).connected ? 'No job emails yet. Click Check inbox to look for some.'
-      : 'Connect Gmail in Settings to add job opportunities people email you.';
+      : (appSettings.gmail || {}).connected ? 'Nobody here yet. Click Check inbox to look for job emails, or From LinkedIn to paste a message.'
+      : 'Nobody here yet. Click From LinkedIn to paste a message, or connect Gmail in Settings to add job emails.';
     $('filterSummary').textContent = shown === total
       ? 'Showing all ' + total + (total === 1 ? ' company' : ' companies')
       : 'Showing ' + shown + ' of ' + total + (total === 1 ? ' company' : ' companies');
@@ -3703,16 +3749,25 @@
     $('replyBlanks').hidden = !blanks.length;
   }
   function renderReply(c) {
-    $('replySection').hidden = !c.inboxThreadId;
-    if (!c.inboxThreadId) return;
+    var viaLinkedin = c.replyVia === 'linkedin';
+    $('replySection').hidden = !c.inboxThreadId && !viaLinkedin;
+    if ($('replySection').hidden) return;
+    $('replyEmpty').textContent = viaLinkedin
+      ? 'Claude reads their message and drafts an answer using your resume and preferences. You copy it to LinkedIn.'
+      : 'Claude reads the whole conversation and any PDF, Word or text attachments, then drafts an answer using your resume and preferences.';
+    $('replyGmailBtn').hidden = viaLinkedin;
+    $('copyReplyBtn').style.display = viaLinkedin ? 'none' : '';
+    $('replyCopyMainBtn').hidden = $('replySentBtn').hidden = !viaLinkedin;
     var r = c.reply, busy = replyingIds.has(String(c.id));
     $('replyEmpty').hidden = !!r;
     $('draftReplyBtn').hidden = !!r;
     $('replyCard').hidden = !r;
-    $('draftReplyBtn').disabled = $('reviseReplyBtn').disabled = $('replyGmailBtn').disabled = $('replyText').readOnly = busy;
+    $('draftReplyBtn').disabled = $('reviseReplyBtn').disabled = $('replyGmailBtn').disabled = $('replyCopyMainBtn').disabled = $('replyText').readOnly = busy;
+    $('replySentBtn').disabled = busy || !!(r && r.sent);
+    $('replySentBtn').textContent = r && r.sent ? 'Sent' : 'Mark as sent';
     if (!busy) { $('draftReplyBtn').textContent = 'Draft reply'; $('reviseReplyBtn').textContent = 'Redraft'; }
     if (!r) return;
-    $('replyTo').textContent = 'To: ' + (r.to || '(a no-reply address: open the original email to respond)');
+    $('replyTo').textContent = viaLinkedin ? 'To: ' + (r.to || 'them') + ' on LinkedIn' : 'To: ' + (r.to || '(a no-reply address: open the original email to respond)');
     $('replyWarning').hidden = !r.warning;
     $('replyWarning').textContent = 'Check first: ' + r.warning;
     $('replyFiles').hidden = !r.files.length;
@@ -3744,6 +3799,19 @@
   }
   $('draftReplyBtn').addEventListener('click', function () { draftReply($('draftReplyBtn')); });
   $('reviseReplyBtn').addEventListener('click', function () { draftReply($('reviseReplyBtn')); });
+  $('replyCopyMainBtn').addEventListener('click', function () { copyToClipboard($('replyText').value, 'Reply copied. Paste it into LinkedIn'); });
+  $('replySentBtn').addEventListener('click', function () {
+    var id = String(selectedId);
+    $('replySentBtn').disabled = true;
+    apiFetch('/api/companies/' + id + '/reply/sent', { method: 'POST', body: JSON.stringify({ body: $('replyText').value }) })
+      .then(function (company) {
+        COMPANIES[id] = company;
+        toast('Marked as sent');
+        renderTable();
+        if (String(selectedId) === id) renderDrawer();
+      })
+      .catch(function (e) { toast(e.message); $('replySentBtn').disabled = false; });
+  });
   $('copyReplyBtn').addEventListener('click', function () { copyToClipboard($('replyText').value, 'Reply copied'); });
   $('replyText').addEventListener('input', function () {
     // Kept on the record straight away, so re-rendering the drawer can't lose an edit.
@@ -4061,6 +4129,51 @@
     if (Date.now() - (inbox.lastChecked || 0) * 1000 >= INBOX_EVERY_MS) checkInbox(null, true);
   }
   setInterval(autoCheckInbox, 60 * 1000);
+
+  // ── From LinkedIn ───────────────────────────────────────
+  var linkedinBusy = false;
+  function openLinkedinModal() {
+    addPopover.hidden = true;
+    $('linkedinModal').hidden = false;
+    $('linkedinText').focus();
+  }
+  function closeLinkedinModal() { if (!linkedinBusy) $('linkedinModal').hidden = true; }
+  $('linkedinAddBtn').addEventListener('click', openLinkedinModal);
+  $('linkedinMenuBtn').addEventListener('click', openLinkedinModal);
+  $('closeLinkedinModal').addEventListener('click', closeLinkedinModal);
+  $('cancelLinkedin').addEventListener('click', closeLinkedinModal);
+  $('saveLinkedin').addEventListener('click', function () {
+    var btn = $('saveLinkedin'), message = { text: $('linkedinText').value, profileUrl: $('linkedinProfile').value };
+    if (message.text.trim().length < 20) { toast('Paste the whole LinkedIn message first'); return; }
+    function save(extra) {
+      return apiFetch('/api/linkedin', { method: 'POST', body: JSON.stringify(Object.assign({}, message, extra)) });
+    }
+    linkedinBusy = btn.disabled = $('linkedinText').readOnly = true;
+    var stopTimer = withElapsedLabel(btn, 'Reading…');
+    save({})
+      .catch(function (e) {
+        if (!e.needsConfirm) throw e;
+        return confirm(e.message + '\n\nAdd this message and replace that draft?') ? save({ force: true, info: e.info }) : null;
+      })
+      .then(function (data) {
+        linkedinBusy = false;
+        if (!data) return;
+        $('linkedinText').value = $('linkedinProfile').value = '';
+        closeLinkedinModal();
+        upsertCompany(data.company);
+        currentView = isInbox(data.company) ? 'inbox' : 'outreach';
+        renderTable();
+        selectCompany(data.company.id);
+        toast((data.isNew ? 'Added ' : 'Message added to ') + data.company.name + '. Drafting a reply');
+        draftReply($('draftReplyBtn'));
+      })
+      .catch(function (e) { toast(e.message); })
+      .finally(function () {
+        linkedinBusy = btn.disabled = $('linkedinText').readOnly = false;
+        stopTimer();
+        btn.textContent = 'Add and draft reply';
+      });
+  });
   function closeInboxModal() { $('inboxModal').hidden = true; }
   $('inboxBtn').addEventListener('click', function () {
     if ((appSettings.inbox || {}).enabled) checkInbox(null, false);
@@ -4253,10 +4366,11 @@
   settingsModal.addEventListener('click', function (e) { if (e.target === settingsModal) closeSettings(); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    var otherModalWasOpen = !settingsModal.hidden || !$('logModal').hidden || !runsModal.hidden || !importModal.hidden || !searchFormModal.hidden || !$('inboxModal').hidden;
+    var otherModalWasOpen = !settingsModal.hidden || !$('logModal').hidden || !runsModal.hidden || !importModal.hidden || !searchFormModal.hidden || !$('inboxModal').hidden || !$('linkedinModal').hidden;
     if (!settingsModal.hidden) closeSettings();
     if (!$('logModal').hidden) closeLogModal();
     if (!$('inboxModal').hidden) closeInboxModal();
+    if (!$('linkedinModal').hidden) closeLinkedinModal();
     if (!runsModal.hidden) closeRunsModal();
     if (!importModal.hidden) { closeImportModal(); resetImportModal(); }
     if (!searchFormModal.hidden) closeSearchForm();

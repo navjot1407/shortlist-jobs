@@ -198,6 +198,8 @@ MIGRATIONS = [
     ("companies", "inbox_thread_id", "TEXT NOT NULL DEFAULT ''"),
     ("companies", "inbox_subject", "TEXT NOT NULL DEFAULT ''"),
     ("companies", "reply", "TEXT NOT NULL DEFAULT ''"),  # JSON, see routers/reply.py
+    ("companies", "linkedin_message", "TEXT NOT NULL DEFAULT ''"),  # pasted by the user
+    ("companies", "reply_via", "TEXT NOT NULL DEFAULT ''"),  # 'linkedin', otherwise email
 ]
 
 

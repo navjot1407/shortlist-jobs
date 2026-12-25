@@ -8,7 +8,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import gmail_client
 from app.db import init_db
-from app.routers import companies, contacts, gmail, inbox, job_postings, reply, notifications, replies, runs, searches, settings
+from app.routers import companies, contacts, gmail, inbox, job_postings, linkedin, reply, notifications, replies, runs, searches, settings
 from app.secret_store import SecretStoreError
 
 # Progress lines contain characters Windows' default console encoding can't
@@ -49,6 +49,7 @@ app.include_router(notifications.router)
 app.include_router(replies.router)
 app.include_router(gmail.router)
 app.include_router(inbox.router)
+app.include_router(linkedin.router)
 app.include_router(reply.router)
 
 

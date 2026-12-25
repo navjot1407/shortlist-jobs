@@ -21,9 +21,10 @@ touched it — in one place instead of a spreadsheet you regenerate every week.
 - **Enrich** — find founders/decision-makers and draft an initial outreach email + LinkedIn message per contact
 - **Regenerate** — revise a draft with a plain-English instruction, keeps version history
 - **Stage** vs **Your call** — Stage tracks what happened in the conversation (Researching → Offer); Your call is your own read on the company (Pursuing, Applied directly, On hold, Not a fit, Withdrawn), independent of Stage
-- **Two views** — **Outreach** for companies you found, **From your inbox** for job opportunities people emailed you
+- **Two views** — **Outreach** for companies you found, **They contacted you** for people who emailed or messaged you about a job
 - **Draft reply** — answers an inbox email using the conversation, its PDF, Word or text attachments, and your resume. Anything it doesn't know, like pay or notice period, is left as a [blank]. Saved as a draft in the same Gmail thread, never sent
 - **Check inbox** — with Gmail connected, adds job opportunities people email you. Pick how far back to look the first time; after that it checks only new mail
+- **From LinkedIn** — paste a LinkedIn message to add it with no email address. Claude fills in the company, person and role and drafts a reply for you to copy back. Shortlist never opens your LinkedIn
 - **Import** — paste or upload a CSV/TSV from an existing spreadsheet, with column mapping and duplicate detection
 - **Full activity log** — every edit is attributed to you or Claude; every LLM call (Fetch/Enrich/Regenerate/Check replies) is logged with the full prompt, reasoning, and result, viewable per-company or across the whole app
 - **Archive, never delete** — no hard deletes; archiving is reversible

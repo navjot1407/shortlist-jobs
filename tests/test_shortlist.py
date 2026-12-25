@@ -523,6 +523,73 @@ class ShortlistTest(unittest.TestCase):
         self.assertEqual(self.http.post(f"/api/companies/{cid}/reply/gmail-draft", json={"body": "x"}).status_code, 400)
         self.assertEqual(self.draft(self.company()).status_code, 400)
 
+    def paste(self, info, text="Rae Lin\nFounder at Zeta\nThanks for applying! WhatsApp number?", **body):
+        """Pastes a LinkedIn message that Claude reads as `info`. No Gmail connected."""
+        def claude(prompt, schema, allow_web_search=False, label=""):
+            self.assertFalse(allow_web_search)
+            self.prompts.append(prompt)
+            data = {"body": "Hi Rae,\n\nSure. [WhatsApp number]\n\nBest,\nWrong"} if "## Conversation" in prompt else info
+            return ClaudeResult(True, data, "raw", "why", "m", "cli", 1, 1, 1, prompt=prompt)
+        self.prompts = []
+        for target in ("linkedin", "reply"):
+            patcher = mock.patch(f"app.routers.{target}.ask_json", claude)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        return self.http.post("/api/linkedin", json={"text": text, **body})
+
+    ZETA = {"company": "Zeta", "person": "Rae Lin", "title": "Founder", "role": "AI Engineer", "answersUser": True}
+
+    def test_linkedin_message_becomes_a_record_with_a_reply(self):
+        self.http.patch("/api/settings", json={"emailSignature": "Best,\nAlex Rivera\nPh: 12345"})
+        r = self.paste(self.ZETA, profileUrl="linkedin.com/in/rae")
+        self.assertEqual(r.status_code, 200, r.text)
+        c = r.json()["company"]
+        self.assertEqual((c["name"], c["status"], c["notesOverview"], c["replyVia"]), ("Zeta", "replied", "AI Engineer", "linkedin"))
+        self.assertEqual([(p["name"], p["email"], p["linkedinUrl"]) for p in c["contacts"]],
+                         [("Rae Lin", "", "https://linkedin.com/in/rae")])
+        reply = self.draft(c["id"]).json()["reply"]
+        self.assertTrue(reply["body"].endswith("[WhatsApp number]\n\nBest,\nAlex Rivera"), reply["body"])
+        self.assertIn("Thanks for applying!", self.prompts[-1])
+        self.assertIn("Resume: not attached", self.prompts[-1])
+        self.assertNotIn("Thanks for applying!", self.http.get("/api/runs").text)
+        url = f"/api/companies/{c['id']}/reply"
+        self.assertEqual(self.http.post(url + "/gmail-draft", json={"body": "x"}).status_code, 400)
+        for _ in range(2):  # a second click doesn't record it twice
+            sent = self.http.post(url + "/sent", json={"body": "Hi, 555"}).json()
+        self.assertTrue(sent["reply"]["sent"])
+        self.assertEqual((sent["status"], sent["linkedinMessage"].count("Hi, 555")), ("replied", 1))
+
+    def test_linkedin_first_contact_gets_a_follow_up_once_answered(self):
+        c = self.paste({**self.ZETA, "answersUser": False}).json()["company"]
+        self.assertEqual(c["status"], "added")
+        self.draft(c["id"])
+        sent = self.http.post(f"/api/companies/{c['id']}/reply/sent", json={"body": "Hi"}).json()
+        self.assertEqual((sent["status"], bool(sent["followupDate"])), ("contacted", True))
+
+    def test_linkedin_message_joins_a_tracked_company(self):
+        cid = self.company()
+        info = {**self.ZETA, "company": "ACME"}
+        r = self.paste(info).json()
+        self.assertEqual((r["company"]["id"], r["isNew"], len(r["company"]["contacts"])), (cid, False, 3))
+        self.draft(cid)
+        r = self.paste(info, text="A second, newer message")
+        self.assertEqual(r.status_code, 409)
+        kept = r.json()["detail"]["info"]
+        self.prompts.clear()
+        r = self.http.post("/api/linkedin", json={"text": "A second, newer message", "info": kept, "force": True})
+        self.assertEqual(self.prompts, [])  # confirming doesn't ask Claude again
+        c = r.json()["company"]
+        self.assertIn("Thanks for applying!", c["linkedinMessage"])
+        self.assertIn("newer message", c["linkedinMessage"])
+        self.assertEqual((c["reply"], len(c["contacts"])), (None, 3))
+
+    def test_linkedin_bad_input_adds_nothing(self):
+        self.assertEqual(self.paste(self.ZETA, text="hi").status_code, 400)
+        self.assertEqual(self.paste({}).status_code, 422)
+        for url in ("https://evil.example/linkedin.com/", "javascript:alert(1)//linkedin.com/", 'https://linkedin.com/"><b>'):
+            self.assertEqual(self.paste(self.ZETA, profileUrl=url).status_code, 400)
+        self.assertEqual(self.http.get("/api/companies").json(), [])
+
     def test_other_websites_are_blocked(self):
         cid = self.company()
         for origin in ("https://evil.example", "null"):
