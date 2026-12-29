@@ -2378,6 +2378,8 @@
     var checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.setAttribute('aria-label', 'Select ' + c.name + ' for bulk enrich');
+    checkbox.disabled = hasDraft(c);
+    if (checkbox.disabled) { selectedForEnrich.delete(String(id)); checkbox.title = 'Email already drafted'; }
     checkbox.checked = selectedForEnrich.has(String(id));
     checkbox.addEventListener('click', function (e) { e.stopPropagation(); });
     checkbox.addEventListener('change', function () {
@@ -2530,8 +2532,13 @@
     });
   });
 
+  // Enrich writes the first email. Once there is one, Regenerate rewrites it,
+  // so Enrich is hidden and bulk runs skip the company.
+  function hasDraft(c) {
+    return !!c.draft && (c.draft.versions || []).some(function (v) { return v && v.trim(); });
+  }
   function wantsEnrich(c) {
-    return c.status === 'added' && c.decision === 'pursuing' && !c.archived &&
+    return !hasDraft(c) && c.status === 'added' && c.decision === 'pursuing' && !c.archived &&
       ['jobPosting', 'inbox'].indexOf(sourceCategoryOf(c)) === -1;
   }
 
@@ -3663,12 +3670,14 @@
     var fundingBits = [c.funding, c.fundingAmount, c.fundingDate].filter(Boolean).join(' · ');
     $('drawerTags').innerHTML = [fundingBits, c.location, c.website].filter(Boolean)
       .map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join('');
-    $('drawerEnriched').textContent = c.enrichedOn;
+    var neverEnriched = c.enrichedOn === 'Not enriched yet';
+    $('drawerEnriched').textContent = hasDraft(c) && neverEnriched ? '' : c.enrichedOn;
     renderPostingBanner(c);
 
     var enrichBtn = $('enrichBtn');
     var enrichHasLiveTicker = enrichingIds.has(String(c.id));
     var isEnriching = enrichHasLiveTicker || c.enrichInProgress;
+    enrichBtn.hidden = hasDraft(c) && !isEnriching;
     enrichBtn.disabled = isEnriching;
     if (!isEnriching) enrichBtn.querySelector('.btn-label').textContent = 'Enrich';
     else if (!enrichHasLiveTicker) enrichBtn.querySelector('.btn-label').textContent = 'Enriching…';
@@ -4402,7 +4411,9 @@
     var n = selectedForEnrich.size;
     btn.querySelector('.btn-label').textContent = n ? 'Enrich selected (' + n + ')' : 'Enrich selected';
     btn.disabled = n === 0;
-    var visible = Array.prototype.filter.call(document.querySelectorAll('#boardBody tr'), function (r) { return r.style.display !== 'none'; });
+    var visible = Array.prototype.filter.call(document.querySelectorAll('#boardBody tr'), function (r) {
+      return r.style.display !== 'none' && !hasDraft(COMPANIES[r.dataset.id]);
+    });
     var allChecked = visible.length > 0 && visible.every(function (r) { return selectedForEnrich.has(r.dataset.id); });
     $('selectAllCheckbox').checked = allChecked;
   }
@@ -4411,13 +4422,13 @@
     var checked = $('selectAllCheckbox').checked;
     document.querySelectorAll('#boardBody tr').forEach(function (r) {
       if (r.style.display === 'none') return;
-      if (checked) selectedForEnrich.add(r.dataset.id); else selectedForEnrich.delete(r.dataset.id);
+      if (checked && !hasDraft(COMPANIES[r.dataset.id])) selectedForEnrich.add(r.dataset.id); else selectedForEnrich.delete(r.dataset.id);
     });
     renderTable();
   });
 
   $('enrichSelectedBtn').addEventListener('click', function () {
-    var ids = Array.from(selectedForEnrich).filter(function (id) { return COMPANIES[id] && !COMPANIES[id].archived; });
+    var ids = Array.from(selectedForEnrich).filter(function (id) { return COMPANIES[id] && !COMPANIES[id].archived && !hasDraft(COMPANIES[id]); });
     if (ids.length === 0) return;
     var btn = $('enrichSelectedBtn');
     var label = btn.querySelector('.btn-label');
